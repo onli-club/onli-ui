@@ -2298,11 +2298,14 @@ seen with its "recording appears here" card, and the player's controls on a post
   outlined calendar for a time to come, the paper for cancelled), no chevron; resources with a
   40px paper circle holding the file type or a glyph, a 1px `line` between rows, a trailing
   download, external-link or chevron glyph, under "Resources" in Garet 480 (was the small label).
-- **Player:** the controls float in one rounded bar (`ink` at 60%, 24px corners, 16 in from the
-  edges; no backdrop blur, which react-native-web does not take as a style) instead of the mock's
-  22px; the order is back 10, play, forward 10, the time, then Write a note (full screen), the
-  speed pill, picture in picture, mute, the volume bar (from 480 wide) and full screen, so the
-  volume bar and picture in picture stay where the mock has only a volume glyph. The speed pill
+- **Player:** with a mouse, the controls sit on the player's bottom edge, 16 in from the sides
+  and 12 up, over a dark fade rising 112 from the bottom (`overlay`). Himanshu, 2026-12-12: they
+  had floated in one rounded bar (`ink` at 60%, 24px corners, 16 in from the edges, where the
+  mock has 22px), whose ground vanished over a tall video's black side bands, so the buttons
+  looked lifted (onli-app docs/VIDEO-PLAYER.md). The order is back 10, play, forward 10, the
+  time, then Write a note (full screen), the speed pill, picture in picture, mute, the volume
+  bar (from 480 wide) and full screen, so the volume bar and picture in picture stay where the
+  mock has only a volume glyph. The speed pill
   replaces the settings gear and opens the same speed panel. Note marks are 3 by 12 `brand`
   ticks across the track (the mock's are white dots over it). The poster's play is the white
   circle on every video, posts included. On touch the bottom bar is rounded 8px inside the edges,
