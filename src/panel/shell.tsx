@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { LogOut, type LucideIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { logoDataUri } from "../logo";
 import { signOut } from "./query-client";
 import { cn, HeaderSlot, LinkButton, PageHeader, Pill, SectionLabel } from "./ui";
 
@@ -18,25 +19,23 @@ export interface PanelNavGroup {
   rows: PanelNavRow[];
 }
 
+const LOGO = logoDataUri("ink-spark");
+
 /**
- * The wordmark comes from `@onli/ui/css/wordmark.css`, the same metrics the app renders.
  * Two nested rows on purpose: the outer centers the pair in the h-16 block, the inner sits them
- * on a shared baseline. `items-baseline` alone cannot do both — in a fixed-height flex container
- * it pins the group to the top of the line box. `px-7` puts the wordmark on the same left edge
- * as the nav icons below (nav `px-4` + row `px-3`). Below `lg` the sidebar is an icon rail and
- * only the initial and its dot remain, centred.
+ * on a shared baseline (an image's baseline is its bottom edge, which is where the logo's
+ * letters stand). `items-baseline` alone cannot do both — in a fixed-height flex container it
+ * pins the group to the top of the line box. `px-7` puts the logo on the same left edge as the
+ * nav icons below (nav `px-4` + row `px-3`). Below `lg` the sidebar is an icon rail and only
+ * the logo remains, centred.
  */
 function Wordmark({ product }: { product: string }) {
   return (
     <div className="flex h-16 shrink-0 items-center justify-center border-b border-line lg:justify-start lg:px-7">
       <div className="flex items-baseline gap-2">
-        <span className="wordmark wordmark-sm" role="img" aria-label="Onli">
-          <span className="hidden lg:inline">Onli</span>
-          <span className="lg:hidden" aria-hidden>
-            O
-          </span>
-          <span className="wordmark-dot">.</span>
-        </span>
+        {/* Sized in CSS: Tailwind's base `img { height: auto; max-width: 100% }` beats a `height`
+            attribute, which left the logo 0 wide in the icon rail. */}
+        <img src={LOGO} alt="Onli" className="h-6 w-auto max-w-none shrink-0" />
         <span className="hidden font-body-md text-sm text-ink-muted lg:inline">{product}</span>
       </div>
     </div>
@@ -85,7 +84,7 @@ export function PanelShell({
     <div className="flex min-h-screen bg-paper text-ink">
       {/* Below `lg` the sidebar is a 64px icon rail: labels move into `title`/`aria-label`, the
           row's count becomes a dot on its icon, and group headings become hairlines. */}
-      <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-line bg-surface lg:w-sidebar">
+      <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col bg-surface lg:w-sidebar">
         <Wordmark product={product} />
         {navTop}
         <nav
@@ -120,25 +119,30 @@ export function PanelShell({
                     aria-label={count > 0 ? `${n.label}, ${count} open` : n.label}
                     title={n.label}
                     className={cn(
-                      "relative flex items-center justify-center gap-3 rounded-lg px-0 py-2.5 text-sm transition-colors lg:justify-start lg:px-3 lg:py-2",
+                      "group relative flex h-10 items-center justify-center gap-3 rounded-full px-0 text-sm transition-colors lg:justify-start lg:px-3",
                       active
-                        ? "bg-brand font-body-md text-on-brand"
-                        : "font-body text-ink-secondary hover:bg-surface-hover active:bg-surface-press",
+                        ? "bg-surface-press font-body-bold text-brand-strong"
+                        : "font-body text-ink-secondary hover:bg-surface-hover hover:text-ink active:bg-surface-press",
                     )}
                   >
-                    <n.icon size={18} strokeWidth={2} className="shrink-0" aria-hidden />
+                    <n.icon
+                      size={18}
+                      strokeWidth={2}
+                      className={cn(
+                        "shrink-0",
+                        active ? "text-brand" : "group-hover:text-brand group-active:text-brand",
+                      )}
+                      aria-hidden
+                    />
                     <span className="hidden min-w-0 flex-1 truncate lg:block">{n.label}</span>
                     {count > 0 && (
                       <>
                         <span className="hidden lg:block">
-                          <Pill tone={active ? "neutral" : "danger"}>{count}</Pill>
+                          <Pill tone="danger">{count}</Pill>
                         </span>
                         <span
                           aria-hidden
-                          className={cn(
-                            "absolute top-1.5 right-2.5 size-2 rounded-full lg:hidden",
-                            active ? "bg-on-brand" : "bg-danger",
-                          )}
+                          className="absolute top-1.5 right-2.5 size-2 rounded-full bg-danger lg:hidden"
                         />
                       </>
                     )}
@@ -160,7 +164,7 @@ export function PanelShell({
             aria-label={`Sign out ${email}`}
             title="Sign out"
             onClick={signOut}
-            className="flex w-full items-center justify-center rounded-lg py-2 text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink lg:hidden"
+            className="flex h-10 w-full items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink active:bg-surface-press lg:hidden"
           >
             <LogOut size={18} strokeWidth={2} aria-hidden />
           </button>

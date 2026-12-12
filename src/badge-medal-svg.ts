@@ -1,292 +1,138 @@
-import { BOX, n } from "./art";
-import { badgeArt, badgeArtPalette } from "./badge-art";
+import { n, WHITE } from "./art";
+import { badgeArt } from "./badge-art";
 import { badgeIcons, getBadgeIcon } from "./badge-icons";
 import { semantic } from "./tokens/colors";
 
 /**
- * The whole medal as one SVG string — frame, bevel and glyph — so onli-app and onli-admin
- * draw the identical thing from one source instead of each rebuilding it from CSS.
+ * The whole medal as one SVG string, so onli-app and onli-admin draw the identical thing from one
+ * source instead of each rebuilding it from CSS (BRANDING.md §17). It is a string rather than a
+ * styled box on purpose: a CSS-painted disc rendered with no fill at all whenever the compiled
+ * stylesheet was behind the tokens. Nothing here touches CSS.
  *
- * It is a string rather than a styled box on purpose. The first version was a bordered View
- * whose disc colour came from Tailwind classes, which meant a medal could render with no fill
- * at all whenever the compiled CSS was behind the tokens. Nothing here touches CSS.
+ * A medal is a round disc, "the circle is the community", holding a pictogram. The disc is the
+ * rarity and it climbs the brand's blue: Club White, then a pale blue, then Club Blue, and for
+ * legendary the spectrum as a smooth gradient. What the badge is for is the pictogram
+ * (`badge-art.ts`), which is the brand's own symbol wherever it has one.
+ *
+ * No `<defs>` and no `url(#…)` anywhere, a hard rule, not a preference. The medal is drawn inline
+ * in the app (many svgs in one document), as a data-URI `<img>` in onli-admin, and natively on a
+ * phone, and a gradient must be referenced by a document-wide id that duplicate inline svgs
+ * resolve to whichever definition the document saw first. The spectrum is therefore drawn as a
+ * stack of thin flat bands, each a circular segment painted over the one before, which at the
+ * sizes a medal is shown at reads as one smooth gradient and needs neither a definition nor a clip.
  */
 
 export type BadgeRarity = "common" | "uncommon" | "rare" | "legendary";
-export type BadgeShape = "seal" | "hexagon" | "squircle" | "rosette" | "diamond";
 
-/** The centre of the box everything is drawn in. */
+/** The medal's box and its disc, centred in it. */
+const BOX = 48;
 const C = BOX / 2;
-const rad = (deg: number) => (deg * Math.PI) / 180;
+const R = 22;
 
 /**
- * Shape says what KIND of thing a member did; colour says how rare it is. Two axes read at a
- * glance beat one — a wall of identical discs made every badge look like every other.
- *
- * Derived from `ruleType` rather than stored: the families in the catalogue already ARE the
- * rule types, so a column would duplicate them, and a badge staff add later gets its shape
- * with no extra decision. Shapes deliberately avoid the shield and star silhouettes, which
- * belong to the rank insignia — the two systems must not be mistaken for each other.
+ * The brand's spectrum, from the top left of the disc to the bottom right, as the guideline prints
+ * it (p28, and the exhibition kit's bar): red, orange, yellow, pink, periwinkle, ending in Club Blue.
  */
-const SHAPES: Record<string, BadgeShape> = {
-  // craft: one per topic channel
-  channel_post_count: "hexagon",
-  // volume: how much you have put in
-  post_count: "squircle",
-  comment_count: "squircle",
-  channels_posted: "squircle",
-  // impact: other people found it worth their time
-  likes_received_posts: "rosette",
-  single_post_comments: "rosette",
-  single_comment_likes: "rosette",
-  // consistency
-  streak_days: "diamond",
-  // identity: a fact about the member, not a total
-  profile_completed: "seal",
-  founding_member: "seal",
-  staff: "seal",
-  course_completed: "seal",
-  manual: "seal",
-};
+const STOPS: readonly (readonly [number, string])[] = [
+  [0, "#E7524C"],
+  [0.2, "#F08A3C"],
+  [0.4, "#F9D547"],
+  [0.62, "#F5B2D6"],
+  [0.82, "#948FF0"],
+  [1, semantic.brand],
+];
 
-export function shapeForRule(ruleType: string | null | undefined): BadgeShape {
-  return ruleType && Object.hasOwn(SHAPES, ruleType) ? SHAPES[ruleType] : "seal";
+/** The bands the gradient is made of: at 64px a band is about a pixel wide. */
+const BANDS = 48;
+
+const channel = (hex: string, i: number) => Number.parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+
+/** The spectrum at `t` (0 to 1), blended between its two nearest stops. */
+function spectrumAt(t: number): string {
+  let i = 0;
+  while (i < STOPS.length - 2 && t > STOPS[i + 1][0]) i++;
+  const [t0, c0] = STOPS[i];
+  const [t1, c1] = STOPS[i + 1];
+  const k = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+  const mix = (j: number) => Math.round(channel(c0, j) + (channel(c1, j) - channel(c0, j)) * k);
+  return `#${[0, 1, 2].map((j) => mix(j).toString(16).padStart(2, "0")).join("")}`;
 }
 
 /**
- * Circle, as a path so every frame is the same kind of object. Two half arcs, never one
- * near-complete arc: an arc whose endpoints almost coincide is numerically ill-conditioned
- * and renders as a subtly wrong circle.
+ * The gradient as `BANDS` bands across the disc along its diagonal. The first is the whole circle
+ * and each after it the circular segment past a chord, painted over the one before, so the disc
+ * stays a true circle. The arc runs the long way round for a chord short of the middle.
  */
-function seal(r: number): string {
-  return (
-    `M${n(C - r)} ${n(C)}A${n(r)} ${n(r)} 0 1 1 ${n(C + r)} ${n(C)}` +
-    `A${n(r)} ${n(r)} 0 1 1 ${n(C - r)} ${n(C)}Z`
-  );
-}
-
-/** Flat-top hexagon. */
-function hexagon(r: number): string {
-  const pts = Array.from({ length: 6 }, (_, i) => {
-    const a = rad(i * 60);
-    return `${n(C + r * Math.cos(a))} ${n(C + r * Math.sin(a))}`;
-  });
-  return `M${pts.join("L")}Z`;
-}
-
-/** Rounded square. */
-function squircle(r: number): string {
-  const s = r * 0.94;
-  const k = s * 0.42;
-  const [a, b] = [C - s, C + s];
-  return (
-    `M${n(a + k)} ${n(a)}L${n(b - k)} ${n(a)}Q${n(b)} ${n(a)} ${n(b)} ${n(a + k)}` +
-    `L${n(b)} ${n(b - k)}Q${n(b)} ${n(b)} ${n(b - k)} ${n(b)}` +
-    `L${n(a + k)} ${n(b)}Q${n(a)} ${n(b)} ${n(a)} ${n(b - k)}` +
-    `L${n(a)} ${n(a + k)}Q${n(a)} ${n(a)} ${n(a + k)} ${n(a)}Z`
-  );
-}
-
-/**
- * Scalloped seal, built from real circular arcs rather than a sampled polar curve. Sampling
- * produced a 132-segment polyline whose facets read as noise at 44px, and eleven lobes on a
- * 36px circle put each scallop under two pixels. Eight arcs stay legible and stay smooth.
- */
-function rosette(r: number): string {
-  const lobes = 8;
-  const bulge = 1.153;
-  const rb = r / bulge;
-  const chord = 2 * rb * Math.sin(Math.PI / lobes);
-  const rl = (chord / 2) * 1.45;
-  const pt = (i: number) => {
-    const a = (i / lobes) * Math.PI * 2 - Math.PI / 2;
-    return { x: C + rb * Math.cos(a), y: C + rb * Math.sin(a) };
-  };
-  const first = pt(0);
-  let d = `M${n(first.x)} ${n(first.y)}`;
-  for (let i = 1; i <= lobes; i++) {
-    const p = pt(i % lobes);
-    d += `A${n(rl)} ${n(rl)} 0 0 1 ${n(p.x)} ${n(p.y)}`;
+function gradient(): string {
+  const s = Math.SQRT1_2;
+  let out = `<circle cx="${C}" cy="${C}" r="${R}" fill="${spectrumAt(0.5 / BANDS)}"/>`;
+  for (let k = 1; k < BANDS; k++) {
+    const t = -R + (2 * R * k) / BANDS;
+    const h = Math.sqrt(R * R - t * t);
+    const mx = C + t * s;
+    const my = C + t * s;
+    const a = `${n(mx - h * s)} ${n(my + h * s)}`;
+    const b = `${n(mx + h * s)} ${n(my - h * s)}`;
+    out += `<path d="M${a}A${R} ${R} 0 ${t < 0 ? 1 : 0} 0 ${b}Z" fill="${spectrumAt((k + 0.5) / BANDS)}"/>`;
   }
-  return `${d}Z`;
+  return out;
 }
 
-/** Rhombus with softened corners. */
-function diamond(r: number): string {
-  const k = r * 0.3;
-  const p = [
-    { x: C, y: C - r },
-    { x: C + r, y: C },
-    { x: C, y: C + r },
-    { x: C - r, y: C },
-  ];
-  let d = "";
-  for (let i = 0; i < 4; i++) {
-    const cur = p[i];
-    const next = p[(i + 1) % 4];
-    const prev = p[(i + 3) % 4];
-    const inFrom = {
-      x: cur.x + ((prev.x - cur.x) * k) / r / Math.SQRT2,
-      y: cur.y + ((prev.y - cur.y) * k) / r / Math.SQRT2,
-    };
-    const outTo = {
-      x: cur.x + ((next.x - cur.x) * k) / r / Math.SQRT2,
-      y: cur.y + ((next.y - cur.y) * k) / r / Math.SQRT2,
-    };
-    d += `${i === 0 ? "M" : "L"}${n(inFrom.x)} ${n(inFrom.y)}Q${n(cur.x)} ${n(cur.y)} ${n(outTo.x)} ${n(outTo.y)}`;
-  }
-  return `${d}Z`;
-}
+const flat = (fill: string, edge?: string) =>
+  `<circle cx="${C}" cy="${C}" r="${edge ? R - 0.75 : R}" fill="${fill}"${edge ? ` stroke="${edge}" stroke-width="1.5"` : ""}/>`;
 
-const PATH: Record<BadgeShape, (r: number) => string> = {
-  seal,
-  hexagon,
-  squircle,
-  rosette,
-  diamond,
+const LOOKS: Record<BadgeRarity, { ink: string; disc: () => string }> = {
+  common: { ink: semantic.ink, disc: () => flat(semantic.paper, semantic["line-strong"]) },
+  uncommon: { ink: semantic.brand, disc: () => flat(semantic["brand-subtle"]) },
+  rare: { ink: WHITE, disc: () => flat(semantic.brand) },
+  legendary: { ink: semantic.ink, disc: gradient },
 };
 
-type Tone = { rim: string; face: string; glyph: string };
+/** Not yet earned: an empty dashed place on the paper, with the pictogram in the quietest grey. */
+const LOCKED_INK = "#B6B6BC";
 
-/**
- * A struck game medal: a SOLID face in the tier's colour, a darker rim around it, and the glyph
- * cut in white on top. Pewter, green, blue, gold — the ladder players already read.
- *
- * Solid is the point. A light face with a coloured outline reads as washed out beside the
- * badges this borrows from, and the first pass at fixing the gold tier went that way and made
- * every tier weaker (Himanshu, 2026-09-08). The face carries the colour; the rim gives the
- * object an edge on a white card; white keeps the glyph legible on all four.
- *
- * No `<defs>` and no `url(#…)` anywhere — a hard rule, not a preference. The medal is drawn
- * inline in the app (many svgs in one document), as a data-URI `<img>` in onli-admin, and
- * natively on a phone. A gradient must be referenced by a document-wide id, and duplicate ids
- * across inline svgs resolve to whichever definition the document saw first: that is how the
- * gradient version rendered filled on one profile screen and hollow on another from the same
- * component with the same props, and how the rank emblem drew nothing at all.
- */
-const TONES: Record<BadgeRarity, Tone> = {
-  common: {
-    rim: semantic["rarity-common-line"],
-    face: semantic["rarity-common-bg"],
-    glyph: semantic["rarity-common-ink"],
-  },
-  uncommon: {
-    rim: semantic["rarity-uncommon-line"],
-    face: semantic["rarity-uncommon-bg"],
-    glyph: semantic["rarity-uncommon-ink"],
-  },
-  rare: {
-    rim: semantic["rarity-rare-line"],
-    face: semantic["rarity-rare-bg"],
-    glyph: semantic["rarity-rare-ink"],
-  },
-  legendary: {
-    rim: semantic["rarity-legendary-line"],
-    face: semantic["rarity-legendary-bg"],
-    glyph: semantic["rarity-legendary-ink"],
-  },
-};
-
-/** Not yet earned: the same object struck in the paper's own greys, so it reads as a ghost. */
-const LOCKED: Tone = {
-  rim: semantic["line-strong"],
-  face: semantic["surface-sunken"],
-  glyph: semantic["ink-faint"],
-};
-
-/**
- * How much of the face a 24-unit glyph box may take, per shape. A circle and a rounded square
- * hold a square almost as wide as the face; a rhombus holds far less, and a flat-top hexagon
- * less than a circle — one shared size made the anchor and the flame touch their own rim.
- * The stroke is scaled back up so every glyph keeps the same weight whatever its box.
- */
-const GLYPH: Record<BadgeShape, number> = {
-  seal: 21,
-  squircle: 21,
-  rosette: 19,
-  hexagon: 19,
-  diamond: 16,
-};
-
-/** The glyph's own markup, lifted out of its 24-unit box and re-coloured. */
-function glyphLayer(icon: string | null | undefined, color: string, shape: BadgeShape): string {
+/** The lucide glyph's own markup, lifted out of its 24-unit box and re-coloured. */
+function glyphLayer(icon: string | null | undefined, color: string): string {
   const svg = getBadgeIcon(icon) ?? badgeIcons.award;
   const inner = svg.replace(/^<svg[^>]*>/, "").replace("</svg>", "");
-  const size = GLYPH[shape];
-  const k = size / 24;
-  const off = C - size / 2;
+  const size = 24;
   return (
-    `<g transform="translate(${n(off)} ${n(off)}) scale(${n(k)})" fill="none" ` +
-    `stroke="${color}" stroke-width="${n(2.0 / k)}" stroke-linecap="round" ` +
+    `<g transform="translate(${n(C - size / 2)} ${n(C - size / 2)})" fill="none" ` +
+    `stroke="${color}" stroke-width="2.2" stroke-linecap="round" ` +
     `stroke-linejoin="round">${inner}</g>`
   );
 }
 
-/** Outer edge of the frame, and the face inside it on a fallback medal. */
-const RIM = 20;
-const FACE = { normal: 17.4, legendary: 16.6 } as const;
-
-/**
- * How far the artwork has to shrink to sit inside each frame, since every drawing is authored
- * once against the 26-unit box a circle holds. A rhombus of half-diagonal 20 holds only a
- * 20-unit square (|x| + |y| <= 20), which is why the calendar and the crown hung out of their
- * corners on the first pass; a rosette's scallops cut in to about r17. The values sit slightly above the strict inscribed
- * square, because almost no drawing fills its own corners — they are tuned by eye at 40px.
- */
-const ART_FIT: Record<BadgeShape, number> = {
-  seal: 1,
-  squircle: 1,
-  hexagon: 0.96,
-  rosette: 0.92,
-  diamond: 0.82,
-};
-
 /**
  * A badge.
  *
- * A badge in the seeded catalogue has its OWN DRAWING (`badge-art.ts`), keyed by `code`: the
- * family frame filled in the badge's own colour, with the artwork on top. That is the badge
- * members actually see.
- *
- * A badge staff create later has no drawing, and falls back to the struck medal this used to
- * be for everyone — frame in the rarity's dark metal, solid face, lucide glyph in white. Both
- * paths share the frame geometry, so a new badge sits in a row of drawn ones without looking
- * like a different kind of object. Neither path emits `<defs>` or `url(#…)`.
+ * A badge in the seeded catalogue has its OWN DRAWING (`badge-art.ts`), keyed by `code`, as does
+ * every per-course badge. A badge staff create later has none, and falls back to its lucide glyph in
+ * the same disc, so it sits in a row of drawn ones without looking like a different kind of object.
+ * Not yet earned is a dashed circle with the same drawing in grey.
  */
 export function badgeMedalSvg({
   code,
   icon,
-  ruleType,
   rarity,
   earned = true,
 }: {
   /** The badge's permanent code; what its artwork is keyed by. */
   code?: string | null;
   icon: string | null | undefined;
-  ruleType: string | null | undefined;
   rarity: BadgeRarity;
   earned?: boolean;
 }): string {
-  const key = shapeForRule(ruleType);
-  const shape = PATH[key];
   const open = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOX} ${BOX}">`;
-
-  const palette = badgeArtPalette(code, rarity, earned);
-  const art = badgeArt(code, palette);
-  if (art) {
-    const k = ART_FIT[key];
-    const fitted =
-      k === 1
-        ? art
-        : `<g transform="translate(${C} ${C}) scale(${k}) translate(-${C} -${C})">${art}</g>`;
-    return `${open}<path d="${shape(RIM)}" fill="${palette.bg}"/>${fitted}</svg>`;
+  const look = LOOKS[rarity];
+  const ink = earned ? look.ink : LOCKED_INK;
+  // the drawings are authored in a 48-unit box, which is this one
+  const subject = badgeArt(code, ink) ?? glyphLayer(icon, ink);
+  if (!earned) {
+    return (
+      `${open}<circle cx="${C}" cy="${C}" r="${R - 0.75}" fill="${semantic.paper}" ` +
+      `stroke="${semantic["line-strong"]}" stroke-width="1.5" stroke-dasharray="3.4 3.4"/>${subject}</svg>`
+    );
   }
-
-  const t = earned ? TONES[rarity] : LOCKED;
-  const face = earned && rarity === "legendary" ? FACE.legendary : FACE.normal;
-  return (
-    `${open}<path d="${shape(RIM)}" fill="${t.rim}"/>` +
-    `<path d="${shape(face)}" fill="${t.face}"/>` +
-    `${glyphLayer(icon, t.glyph, key)}</svg>`
-  );
+  return `${open}${look.disc()}${subject}</svg>`;
 }

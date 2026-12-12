@@ -14,7 +14,6 @@
       "*.json",
       "!src/css/theme.css",
       "!src/css/fonts-web.css",
-      "!src/css/wordmark.css",
       "!src/tailwind/preset.js",
       "!src/tokens/dist"
     ]

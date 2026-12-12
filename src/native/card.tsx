@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import { cn } from "./cn";
+import { LIFT } from "./recipes";
 
-// overflow-hidden so full-bleed children (list rows with hover fills, cover images)
-// clip to the rounded corners instead of painting past the border
-const BASE = "overflow-hidden rounded-xl border border-line bg-surface";
+// No border (onli-ui/docs/BRANDING.md §11.1): white on the paper is the card. overflow-hidden
+// clips a child that reaches past the card (a cover image, an absolute layer) to its corners.
+const BASE = "overflow-hidden rounded-xl bg-surface";
 
 export function Card({
   children,
@@ -23,11 +24,9 @@ export function Card({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className={cn(
-        classes,
-        // 0.99, not the controls' 0.97: a 760px-wide card at 0.97 shifts its edge 23px
-        "transition duration-press ease-out hover:border-line-strong active:bg-surface-solid-press active:scale-[0.99]",
-      )}
+      // a tile that is one link lifts; 0.995 pressed, since a wide card at 0.97 shifts its edge
+      // by tens of pixels
+      className={cn(classes, LIFT)}
       {...props}
     >
       {children}

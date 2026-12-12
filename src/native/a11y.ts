@@ -28,3 +28,21 @@ export function useReducedMotion(): boolean {
   }, []);
   return reduced;
 }
+
+/**
+ * Marks the current one of a set of links or buttons; spread it onto the pressable:
+ * `aria-current` on the web, where `aria-selected` is only valid on tabs, options and grid rows,
+ * and `selected` on native. RN's types have no `aria-current`, hence the untyped object;
+ * react-native-web forwards it.
+ */
+export const currentState = (on: boolean): object =>
+  Platform.OS === "web" ? { "aria-current": on } : { "aria-selected": on };
+
+/**
+ * A heading's role and level, so screen-reader users can jump between headings; spread it onto a
+ * `Text`. RN's types have no `aria-level`, hence the untyped object; react-native-web renders it.
+ */
+export const headingLevel = (level: 1 | 2 | 3): object => ({
+  accessibilityRole: "header",
+  "aria-level": level,
+});

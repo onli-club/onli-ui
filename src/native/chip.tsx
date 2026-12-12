@@ -2,33 +2,52 @@ import { Check } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { cn } from "./cn";
 import { Icon } from "./icon";
-import { BRAND_FILL } from "./recipes";
+import { GHOST_HOVER, GHOST_REST } from "./recipes";
 import { Text } from "./text";
 
+const LOOKS = {
+  light: { idle: GHOST_REST, hover: GHOST_HOVER, text: "default" },
+  inverse: {
+    idle: "border-ink-inverse/40",
+    hover: "hover:bg-ink-inverse/[.12] active:bg-ink-inverse/20",
+    text: "inverse",
+  },
+} as const;
+
+/**
+ * A topic, a skill or a filter, as a pill. Selected, it is black with a white label; `inverse` is
+ * the unselected look for a black surface, a white outline and a white label.
+ */
 export function Chip({
   label,
   selected = false,
+  inverse = false,
   onPress,
   className,
 }: {
   label: string;
   selected?: boolean;
+  inverse?: boolean;
   onPress?: () => void;
   className?: string;
 }) {
+  const look = LOOKS[inverse ? "inverse" : "light"];
   const classes = cn(
-    "flex-row items-center gap-1 self-start rounded-full px-3 py-1.5 transition-colors",
-    selected ? (onPress ? BRAND_FILL : "bg-brand") : "bg-surface-sunken",
-    onPress && !selected && "hover:bg-surface-sunken-hover active:bg-surface-sunken-press",
+    // Both states carry the 1px border, so selecting a chip never shifts its neighbours.
+    "min-h-8 flex-row items-center gap-1 self-start rounded-full border px-3.5 transition-colors duration-fast",
+    selected
+      ? cn("border-ink bg-ink", onPress && "active:border-ink-press active:bg-ink-press")
+      : look.idle,
+    onPress && !selected && look.hover,
     className,
   );
   // Selection is shown by a glyph as well as the fill, so colour is never the only cue.
   const text = (
     <>
       {selected && onPress ? (
-        <Icon icon={Check} size={12} tone="on-brand" strokeWidth={2.4} />
+        <Icon icon={Check} size={12} tone="ink-inverse" strokeWidth={2.4} />
       ) : null}
-      <Text variant="label" className="text-xs" tone={selected ? "on-brand" : "secondary"}>
+      <Text variant="label" tone={selected ? "inverse" : look.text}>
         {label}
       </Text>
     </>

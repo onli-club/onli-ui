@@ -11,7 +11,6 @@ import { SvgImage } from "./svg-image";
 export function BadgeMedal({
   code,
   icon,
-  ruleType,
   rarity,
   earned = true,
   size = 40,
@@ -21,8 +20,6 @@ export function BadgeMedal({
   code?: string | null;
   /** Fallback glyph name, used only when the badge has no artwork. */
   icon: string | null | undefined;
-  /** Drives the frame shape. An unknown rule type falls back to the seal. */
-  ruleType: string | null | undefined;
   rarity: BadgeRarity;
   earned?: boolean;
   size?: number;
@@ -34,7 +31,7 @@ export function BadgeMedal({
 }) {
   return (
     <SvgImage
-      xml={badgeMedalSvg({ code, icon, ruleType, rarity, earned })}
+      xml={badgeMedalSvg({ code, icon, rarity, earned })}
       size={size}
       accessibilityLabel={accessibilityLabel}
     />

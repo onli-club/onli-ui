@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { cn } from "./cn";
-import { IconCircle } from "./icon-circle";
+import { IconTile } from "./icon-tile";
 import { Text } from "./text";
 
 export function EmptyState({
@@ -21,7 +21,7 @@ export function EmptyState({
   return (
     <View className={cn("items-center px-8 py-20", className)}>
       {icon ? (
-        <IconCircle icon={icon} size={64} iconSize={28} strokeWidth={1.6} className="mb-5" />
+        <IconTile icon={icon} size={64} iconSize={28} strokeWidth={1.6} className="mb-5" />
       ) : null}
       <Text variant="heading" className="text-center">
         {title}
@@ -30,7 +30,7 @@ export function EmptyState({
         <Text
           variant="body-sm"
           tone="secondary"
-          className="mt-2 max-w-[320px] text-center leading-[22px]"
+          className="mt-2 max-w-[320px] text-center leading-[20px]"
         >
           {message}
         </Text>

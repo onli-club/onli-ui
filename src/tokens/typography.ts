@@ -1,39 +1,55 @@
 /**
- * One family (Geist), four weights: 700 display, 600 emphasis, 500 labels, 400 body.
- * Families are weight-specific TTF names (Android has no synthetic bolding for custom
- * fonts), so never combine a `font-*` family with font-weight utilities — pick the
- * weighted family instead.
+ * Three families: Nib Pro (serif) for titles and numerals, Garet (sans) for everything read or
+ * pressed, Bleur Neue for the web panels' tags. Each token is a weight-specific family name
+ * (Android has no synthetic bolding for custom fonts), so never combine a `font-*` family with
+ * font-weight utilities — pick the weighted family instead.
  */
 
 export const fontFamilies = {
-  display: "Geist_700Bold",
-  body: "Geist_400Regular",
-  "body-md": "Geist_500Medium",
-  "body-bold": "Geist_600SemiBold",
+  display: "NibPro_400Regular",
+  "display-bold": "NibPro_600SemiBold",
+  body: "Garet_400Regular",
+  "body-md": "Garet_440Medium",
+  "body-bold": "Garet_480SemiBold",
+  tag: "BleurNeue_700Bold",
 } as const;
 
 /**
- * The weight each family stands for. Native loads one TTF per weight, so the family name
- * carries the weight; the web has a single `Geist` family, so web consumers re-point the
- * family tokens at it and apply these weights instead (see src/css/fonts-web.css).
+ * The weight each family stands for. Native registers one family per token, so the name
+ * carries the weight; web consumers load the real families (`webFontFamilies`), re-point the
+ * family tokens at them and apply these weights instead (see src/css/fonts-web.css).
+ * Garet's axis runs heavy for its numbers (its 500 stem is Inter's 700), so its weights are
+ * picked by stem: 440 and 480 draw as Inter's medium and semibold. Nothing goes above 480.
  */
 export const fontWeights = {
-  display: 700,
+  display: 400,
+  "display-bold": 600,
   body: 400,
-  "body-md": 500,
-  "body-bold": 600,
+  "body-md": 440,
+  "body-bold": 480,
+  tag: 700,
 } as const;
 
-/** Family name web consumers load from Google Fonts. */
-export const webFontFamily = "Geist";
+/** The family each token is on the web. The consumer declares the `@font-face` rules. */
+export const webFontFamilies = {
+  display: "Nib Pro",
+  "display-bold": "Nib Pro",
+  body: "Garet",
+  "body-md": "Garet",
+  "body-bold": "Garet",
+  tag: "Bleur Neue",
+} as const;
 
-/** [fontSize, lineHeight] in px. */
+/** [fontSize, lineHeight] in px. Product-sized: body 14, labels 13, captions 12. */
 export const fontSizes = {
+  "2xs": [11, 14],
   xs: [12, 16],
-  sm: [14, 20],
-  base: [16, 24],
-  lg: [18, 26],
-  xl: [20, 28],
-  "2xl": [24, 30],
+  sm: [13, 18],
+  base: [14, 20],
+  lg: [16, 22],
+  xl: [18, 24],
+  "2xl": [22, 28],
   "3xl": [28, 34],
+  "4xl": [36, 40],
+  "5xl": [48, 54],
 } as const;

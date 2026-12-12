@@ -5,23 +5,25 @@ import { cn } from "./cn";
 import { Icon } from "./icon";
 
 const TONES = {
+  neutral: { box: "bg-surface-sunken", icon: "ink-secondary" },
+  /** `neutral` inside a row under the pointer: the disc turns white, the glyph `brand`. */
+  hover: { box: "bg-surface", icon: "brand" },
   brand: { box: "bg-brand-subtle", icon: "brand" },
-  "brand-faint": { box: "bg-brand-faint", icon: "brand" },
-  accent: { box: "bg-accent-subtle", icon: "accent-strong" },
+  solid: { box: "bg-brand", icon: "on-brand" },
   danger: { box: "bg-danger-subtle", icon: "danger" },
-  /** Scrim circle for glyphs over media (e.g. a play button). */
+  /** Scrim tile for glyphs over media (e.g. a play button). */
   overlay: { box: "bg-overlay", icon: "ink-inverse" },
 } satisfies Record<string, { box: string; icon: SemanticColor }>;
 
 /**
- * Circular tinted holder for a glyph. `size` is the circle's diameter in px; the icon
- * defaults to ~45% of it.
+ * A round holder for a glyph. `size` is the tile's side in px; the icon defaults to ~45% of
+ * it.
  */
-export function IconCircle({
+export function IconTile({
   icon,
   size = 40,
   iconSize,
-  tone = "brand",
+  tone = "neutral",
   strokeWidth,
   fill,
   className,

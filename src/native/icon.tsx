@@ -5,7 +5,7 @@ export function Icon({
   icon: Glyph,
   size = 20,
   tone = "ink-secondary",
-  strokeWidth = 1.8,
+  strokeWidth = 1.75,
   fill,
 }: {
   icon: LucideIcon;

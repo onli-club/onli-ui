@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { cn } from "./cn";
 import { Icon } from "./icon";
-import { WASH } from "./recipes";
+import { isHovered, ROW } from "./recipes";
 import { Text } from "./text";
 
 export function ListRow({
@@ -20,7 +20,8 @@ export function ListRow({
   title: string;
   /** A string, or a node for a line that carries more than text (icon + value facts). */
   subtitle?: ReactNode;
-  left?: ReactNode;
+  /** Or a function of the hover (and the press), for a glyph that turns `brand` then. */
+  left?: ReactNode | ((hovered: boolean) => ReactNode);
   right?: ReactNode;
   chevron?: boolean;
   /** Compact row (rails, secondary lists): tighter padding, label-weight title. */
@@ -30,9 +31,11 @@ export function ListRow({
   accessibilityRole?: "button" | "link";
   className?: string;
 }) {
-  const body = (
+  const body = (hovered: boolean) => (
     <>
-      {left ? <View className="mr-3">{left}</View> : null}
+      {left ? (
+        <View className="mr-3">{typeof left === "function" ? left(hovered) : left}</View>
+      ) : null}
       <View className="flex-1">
         <Text variant={dense ? "label" : "subheading"} numberOfLines={dense ? 2 : undefined}>
           {title}
@@ -50,14 +53,10 @@ export function ListRow({
     </>
   );
   const classes = cn("flex-row items-center", dense ? "px-4 py-3.5" : "px-5 py-4", className);
-  if (!onPress) return <View className={classes}>{body}</View>;
+  if (!onPress) return <View className={classes}>{body(false)}</View>;
   return (
-    <Pressable
-      accessibilityRole={accessibilityRole}
-      onPress={onPress}
-      className={cn(classes, "transition-colors", WASH)}
-    >
-      {body}
+    <Pressable accessibilityRole={accessibilityRole} onPress={onPress} className={cn(classes, ROW)}>
+      {(state) => body(isHovered(state) || state.pressed)}
     </Pressable>
   );
 }

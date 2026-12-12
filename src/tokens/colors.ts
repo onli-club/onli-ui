@@ -3,46 +3,42 @@
  * primitives exist so future themes (dark) remap semantics without touching consumers.
  */
 
+/** Pure black, which `ink` is not: the logo's black and the heat ramp's top step. */
+export const black = "#000000";
+
 export const primitives = {
+  blue: {
+    50: "#F0F5FE",
+    100: "#E6EEFD",
+    300: "#8FB4F8",
+    400: "#5890F0",
+    600: "#005BEA",
+    700: "#0050CF",
+    800: "#0044B0",
+    900: "#003D9E",
+  },
+  grey: {
+    100: "#F2F2F3",
+    200: "#EDEDF0",
+    300: "#DFDFE3",
+    400: "#C4C4CA",
+    500: "#9A9AA2",
+    600: "#85858D",
+    700: "#66666E",
+    800: "#45454B",
+  },
+  red: {
+    100: "#FCE9E7",
+    600: "#D92B20",
+    700: "#B3231A",
+  },
+  // Gamification only, as are steel, violet, bronze and amber below. The rarity ladder players
+  // already read is grey -> green -> blue -> gold, so steel and violet exist purely to complete
+  // it; amber doubles as the gold.
   green: {
-    50: "#EFF5F1",
-    100: "#DFEBE4",
-    400: "#639A80",
     500: "#3B7D62",
-    600: "#20614E",
     700: "#1A4F40",
-    800: "#143D32",
-    900: "#0E2B24",
   },
-  // barely-warm neutrals; toned down from the original cream (2026-08-26, too yellow)
-  sand: {
-    50: "#FDFCFA",
-    100: "#F8F7F4",
-    200: "#F1EFEA",
-    300: "#E8E5DE",
-    400: "#D7D3C9",
-    // pewter: the common tier's solid face, dark enough to carry a white glyph
-    600: "#8A8578",
-  },
-  ink: {
-    700: "#232B26",
-    500: "#57635C",
-    // 400 must stay ≥4.5:1 on sunken (#F1EFEA), not just white — it carries captions,
-    // placeholders, inactive tabs and neutral pills on every surface (was #6B776F: 4.07 on sunken)
-    400: "#5D6961",
-    300: "#A9B2AA",
-  },
-  amber: {
-    100: "#FAEDD4",
-    300: "#EFC788",
-    500: "#DE9A3D",
-    600: "#B87B23",
-    700: "#95601A",
-    // deep bronze: the gold tier's rim, which amber-700 was too close to the face to be
-    800: "#6F4712",
-  },
-  // gamification hues. The rarity ladder players already read is grey -> green -> blue ->
-  // gold, so blue and violet exist purely to complete it; amber doubles as the gold.
   steel: {
     500: "#4A7CB5",
     600: "#2F6098",
@@ -54,113 +50,163 @@ export const primitives = {
   bronze: {
     500: "#B4763C",
   },
-  clay: {
-    100: "#F9E5DE",
-    500: "#C9573F",
-    600: "#A83F2C",
-    700: "#8A3222",
+  amber: {
+    600: "#B87B23",
+    800: "#6F4712",
   },
 } as const;
 
 export const semantic = {
   // surfaces
-  paper: primitives.sand[100],
+  paper: primitives.grey[100],
   surface: "#FFFFFF",
-  "surface-sunken": primitives.sand[200],
-  // hover/press are one translucent black wash (Himanshu, 2026-08-27) so the step
-  // is identical on every background. Only for transparent-resting pressables:
-  // on an opaque fill a translucent bg REPLACES the fill (making it lighter), so
-  // filled controls darken their own fill instead (sunken → sunken-hover, brand →
-  // brand-strong, tonal → bg-brand/20 overlays).
-  "surface-hover": "rgba(0, 0, 0, 0.05)",
-  "surface-press": "rgba(0, 0, 0, 0.1)",
-  // white (surface) fills: white composited with the 5%/10% wash
+  "surface-sunken": primitives.grey[200],
+  // A hover adds, never subtracts (BRANDING.md §13.1): a row inside a white card takes a pale
+  // Club Blue wash, never the paper's grey, and goes one step deeper under the finger.
+  "surface-hover": "#EBF2FE",
+  "surface-press": "#DCE8FD",
+  // white composited with ink at 5% and 10%: the web panels' hovers on a white fill
   "surface-solid-hover": "#F2F2F2",
   "surface-solid-press": "#E6E6E6",
-  "surface-sunken-hover": primitives.sand[300],
-  "surface-sunken-press": primitives.sand[400],
 
   // text
-  ink: primitives.ink[700],
-  "ink-secondary": primitives.ink[500],
-  "ink-muted": primitives.ink[400],
-  "ink-faint": primitives.ink[300],
-  "ink-inverse": primitives.sand[50],
+  ink: "#111113",
+  // a black pill under the pointer, then under the finger
+  "ink-hover": "#1F1F23",
+  "ink-press": black,
+  "ink-secondary": primitives.grey[800],
+  "ink-muted": primitives.grey[700],
+  "ink-faint": primitives.grey[500],
+  "ink-inverse": "#FFFFFF",
+  // secondary text and glyphs on black: 7.8:1
+  "ink-inverse-muted": "rgba(255, 255, 255, 0.62)",
+  // the dock's idle places on black: 11.4:1 on ink
+  "ink-inverse-soft": "#C9C9CF",
 
   // borders
-  line: primitives.sand[300],
-  "line-strong": primitives.sand[400],
-  // text-field boundary: ≥3:1 on white/paper (WCAG 1.4.11); line-strong stays for buttons,
-  // spinners and emphasis where a heavy border would be wrong
-  "line-input": "#858D85",
-  focus: primitives.green[500],
+  line: "#DCDCE1",
+  "line-strong": "#C8C8CE",
+  // the 1px edge a white card or row on the paper gains under the pointer
+  "line-hover": primitives.grey[400],
+  // text-field boundary: 3.7:1 on white (WCAG 1.4.11 asks 3:1)
+  "line-input": primitives.grey[600],
+  focus: primitives.blue[600],
+  // the focus ring on black and on photos, where Club Blue does not show (on blue it is white)
+  "focus-on-ink": "#4D8DFF",
 
   // brand
-  brand: primitives.green[600],
-  "brand-strong": primitives.green[700],
-  "brand-deep": primitives.green[800],
-  "brand-subtle": primitives.green[100],
-  "brand-faint": primitives.green[50],
-  "on-brand": primitives.sand[50],
+  brand: primitives.blue[600],
+  "brand-strong": primitives.blue[700],
+  "brand-deep": primitives.blue[800],
+  "brand-subtle": primitives.blue[100],
+  "brand-faint": primitives.blue[50],
+  // the edge of a hovered orb
+  "brand-edge": "#B3CDF8",
+  "on-brand": "#FFFFFF",
 
-  // activity heat ramp (contribution grid); level 0 uses surface-sunken. Starts at green-400
-  // so a one-action day is ≥3:1 against the white card (green-200 was 1.5:1, invisible)
-  "heat-1": primitives.green[400],
-  "heat-2": primitives.green[500],
-  "heat-3": primitives.green[700],
-  "heat-4": primitives.green[900],
-
-  // accent (streaks, XP, highlights)
-  accent: primitives.amber[500],
-  "accent-strong": primitives.amber[700],
-  "accent-subtle": primitives.amber[100],
+  // activity heat ramp (contribution grid); level 0 uses surface-sunken. heat-1 stays ≥3:1
+  // against the white card so a one-action day is visible.
+  "heat-1": primitives.blue[400],
+  "heat-2": primitives.blue[600],
+  "heat-3": primitives.blue[900],
+  "heat-4": black,
 
   // status
-  danger: primitives.clay[600],
-  "danger-strong": primitives.clay[700],
-  "danger-subtle": primitives.clay[100],
-  like: primitives.clay[500],
-  success: primitives.green[500],
+  danger: primitives.red[600],
+  "danger-strong": primitives.red[700],
+  "danger-subtle": primitives.red[100],
+  // the danger pill: white on this edge, `danger-subtle` under the pointer, this when pressed
+  "danger-edge": "#F2C2BC",
+  "danger-press": "#FDE1DC",
+  like: primitives.blue[600],
+  success: "#1A7F37",
 
   /**
    * Badge rarity. Deliberately NOT the brand ramp: rarity is read fastest in the colours
-   * games already taught everyone — pewter, green, blue, gold — and a badge 90% of members
+   * games already taught everyone — grey, green, blue, gold — and a badge 90% of members
    * hold must not share a hue with one 1% hold.
    *
-   * One triple per tier, and the medal and the Pill spend it the same way: `-bg` is the SOLID
-   * face, `-line` the darker rim around it, `-ink` the glyph and the label sitting on that
-   * face. Solid, not tinted: an outlined medal on a light face reads as washed out next to the
-   * game badges this ladder borrows from (Himanshu, 2026-09-08). Every face is therefore dark
-   * enough to carry a white glyph at 3:1 or better — that constraint, not brightness, is what
-   * picks each value.
+   * One triple per tier, spent by the fallback medal: `-bg` is the SOLID face, `-line` the darker
+   * rim around it, `-ink` the glyph sitting on that face. Solid, not tinted: an outlined medal on a
+   * light face reads as washed out next to the game badges this ladder borrows from (Himanshu,
+   * 2026-09-08). Every face is therefore dark enough to carry a white glyph at 3:1 or better —
+   * that constraint, not brightness, is what picks each value.
    */
-  "rarity-common-bg": primitives.sand[600],
-  "rarity-common-line": primitives.ink[400],
-  "rarity-common-ink": primitives.sand[50],
+  "rarity-common-bg": primitives.grey[600],
+  "rarity-common-line": primitives.grey[700],
+  "rarity-common-ink": "#FFFFFF",
   "rarity-uncommon-bg": primitives.green[500],
   "rarity-uncommon-line": primitives.green[700],
-  "rarity-uncommon-ink": primitives.sand[50],
+  "rarity-uncommon-ink": "#FFFFFF",
   "rarity-rare-bg": primitives.steel[500],
   "rarity-rare-line": primitives.steel[700],
-  "rarity-rare-ink": primitives.sand[50],
+  "rarity-rare-ink": "#FFFFFF",
   "rarity-legendary-bg": primitives.amber[600],
   "rarity-legendary-line": primitives.amber[800],
-  "rarity-legendary-ink": primitives.sand[50],
+  "rarity-legendary-ink": "#FFFFFF",
 
   /**
-   * Rank tiers, one hue per rung, so an insignia is identifiable on its own rather than only
-   * next to its neighbours. Same ladder logic as rarity, extended: stone, bronze, the
-   * community's own green at the rung where bylines start showing standing, then blue,
-   * violet and gold.
+   * The six rungs of the standing ladder, Beginner to Master, as the spectrum climbs: yellow to
+   * Club Blue. Fills only (the climb chart, the rank ring, the roadmap's nodes); a rank name is
+   * always `ink`. The rank insignia keep their own hues (rank-art.ts).
    */
-  "rank-beginner": primitives.ink[400],
-  "rank-enthusiast": primitives.bronze[500],
-  "rank-practitioner": primitives.green[600],
-  "rank-specialist": primitives.steel[600],
-  "rank-mentor": primitives.violet[500],
-  "rank-master": primitives.amber[600],
+  "rank-1": "#F7D117",
+  "rank-2": "#EE8B3B",
+  "rank-3": "#E8557A",
+  "rank-4": "#9C8CF0",
+  "rank-5": "#4F86F2",
+  "rank-6": primitives.blue[600],
 
-  overlay: "rgba(32, 40, 31, 0.45)",
+  overlay: "rgba(0, 0, 0, 0.5)",
 } as const;
 
 export type SemanticColor = keyof typeof semantic;
+
+/** A rung of the six-rung ladder the kit draws, Beginner (1) to Master (6): `rank-${step}`. */
+export type RankStep = 1 | 2 | 3 | 4 | 5 | 6;
+
+export const rankColor = (step: RankStep) => semantic[`rank-${step}`];
+
+/**
+ * The brand spectrum, for progress moments only (rank, streak, the climb, a course's road) and
+ * never behind text: 31 stops evenly along its length, passing through the six rank colours at
+ * every sixth stop, so it always ends in Club Blue. `at` is in percent of the length.
+ */
+const SPECTRUM_STOPS = [
+  "#F7D117",
+  "#F6C622",
+  "#F5BA2A",
+  "#F4AE30",
+  "#F2A335",
+  "#F09738",
+  "#EE8B3B",
+  "#ED834A",
+  "#EC7B57",
+  "#EB7261",
+  "#EA696A",
+  "#E96073",
+  "#E8557A",
+  "#DD638F",
+  "#D26EA3",
+  "#C677B6",
+  "#B97FCA",
+  "#AB86DD",
+  "#9C8CF0",
+  "#918BF0",
+  "#858BF1",
+  "#798AF1",
+  "#6C89F1",
+  "#5E87F2",
+  "#4F86F2",
+  "#457FF1",
+  "#3B79F0",
+  "#3072EE",
+  "#246AED",
+  "#1663EB",
+  "#005BEA",
+] as const;
+
+export const spectrum = SPECTRUM_STOPS.map((color, i) => ({
+  color,
+  at: Number(((i * 100) / (SPECTRUM_STOPS.length - 1)).toFixed(2)),
+}));

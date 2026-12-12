@@ -1,7 +1,7 @@
 import { FileUp, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { plural } from "./format";
-import { cn, roundIconButtonCls } from "./ui";
+import { cn, listIconButtonCls } from "./ui";
 import {
   fmtBytes,
   RESOURCE_ACCEPT,
@@ -103,7 +103,7 @@ export function FilePicker({
           if (!disabled) add(Array.from(e.dataTransfer.files));
         }}
         className={cn(
-          "mt-4 flex w-full cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed px-6 py-10 text-center transition-[background-color,border-color,transform] duration-150 ease-out-strong active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+          "mt-4 flex w-full cursor-pointer flex-col items-center gap-1 border border-dashed px-6 py-10 text-center transition-[background-color,border-color,transform] duration-150 ease-out-strong active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
           dragging ? "border-brand bg-brand-subtle" : "border-line-strong bg-surface-sunken",
         )}
       >
@@ -134,7 +134,7 @@ export function FilePicker({
           {picked.map((p) => (
             <li
               key={p.id}
-              className="animate-row-in flex items-center gap-3 rounded-lg bg-surface-sunken px-3 py-2"
+              className="animate-row-in flex items-center gap-3 bg-surface-sunken px-3 py-2"
             >
               <div className="min-w-0 flex-1">
                 <p className="truncate font-body-md text-xs text-ink">{p.file.name}</p>
@@ -151,7 +151,7 @@ export function FilePicker({
                 <button
                   type="button"
                   aria-label={`Remove ${p.file.name}`}
-                  className={roundIconButtonCls}
+                  className={listIconButtonCls}
                   onClick={() => onChange(picked.filter((x) => x.id !== p.id))}
                 >
                   <X size={13} aria-hidden />

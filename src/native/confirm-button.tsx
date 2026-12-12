@@ -29,11 +29,14 @@ export function ConfirmButton({
       accessibilityRole="button"
       accessibilityLabel={armed ? confirmLabel : label}
       accessibilityState={{ expanded: armed }}
-      // the pill is small, so the slop is what brings the target up to 44px
+      // the button is small, so the slop is what brings the target up to 44px
       hitSlop={10}
       className={cn(
-        "self-start rounded-full px-3 py-1 transition-colors",
-        armed ? "bg-danger hover:bg-danger-strong active:bg-danger-strong" : DANGER_FILL,
+        // both looks carry a 1px border, so arming never changes the size
+        "self-start rounded-full px-[11px] py-[3px] transition-colors duration-fast",
+        armed
+          ? "border border-danger bg-danger hover:border-danger-strong hover:bg-danger-strong active:border-danger-strong active:bg-danger-strong"
+          : DANGER_FILL,
       )}
       onPress={() => {
         if (armed) {

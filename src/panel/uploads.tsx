@@ -19,7 +19,7 @@ import {
 } from "react";
 import { EncodeAborted, encodeVideo, releaseEncoded } from "./encode";
 import { plural } from "./format";
-import { cn, LinkButton, MetaLine, ProgressBar, roundIconButtonCls } from "./ui";
+import { cn, LinkButton, listIconButtonCls, MetaLine, ProgressBar } from "./ui";
 import {
   fmtBytes,
   pollMediaStatus,
@@ -271,7 +271,7 @@ function JobRow({
             type="button"
             aria-label={`Retry ${job.task.file.name}`}
             title="Retry"
-            className={roundIconButtonCls}
+            className={listIconButtonCls}
             onClick={onRetry}
           >
             <RotateCcw size={13} aria-hidden />
@@ -281,7 +281,7 @@ function JobRow({
           type="button"
           aria-label={`${done || failed ? "Dismiss" : "Cancel"} ${job.task.file.name}`}
           title={done || failed ? "Dismiss" : "Cancel"}
-          className={roundIconButtonCls}
+          className={listIconButtonCls}
           onClick={done || failed ? onDismiss : onCancel}
         >
           <X size={13} aria-hidden />
@@ -348,7 +348,7 @@ function UploadTray({
   return (
     <section
       aria-label="Uploads"
-      className="animate-tray-in fixed right-6 bottom-6 z-40 w-88 overflow-hidden rounded-xl border border-line bg-surface shadow-pop dialog-open:right-auto dialog-open:left-6 dialog-open:z-[55]"
+      className="animate-tray-in fixed right-6 bottom-6 z-40 w-88 overflow-hidden border border-ink bg-surface dialog-open:right-auto dialog-open:left-6 dialog-open:z-[55]"
     >
       <div className="flex items-center gap-2 border-line border-b px-4 py-3">
         <div className="min-w-0 flex-1">
@@ -366,7 +366,7 @@ function UploadTray({
           type="button"
           aria-label={collapsed ? "Show uploads" : "Hide uploads"}
           aria-expanded={!collapsed}
-          className={roundIconButtonCls}
+          className={listIconButtonCls}
           onClick={() => setCollapsed((c) => !c)}
         >
           <ChevronDown

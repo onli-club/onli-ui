@@ -3,17 +3,33 @@ import { Pressable, type PressableProps } from "react-native";
 import type { SemanticColor } from "../tokens/colors";
 import { cn } from "./cn";
 import { Icon } from "./icon";
-import { BRAND_FILL, PRESS, WASH } from "./recipes";
+import { BRAND_FILL, isHovered, PAPER, WASH } from "./recipes";
 
+/**
+ * Where the button sits decides its hover (docs/COMPONENTS.md → Hover and press). `default` is
+ * inside a white card or a menu: the blue wash, the glyph turning `brand`. `paper` sits straight
+ * on the paper: a white disc with an edge, the glyph turning `ink`. `outline` is the white round
+ * button with an edge (a bar's back button), whose edge turns ink.
+ */
 const VARIANTS = {
-  default: { box: WASH, iconTone: "ink-secondary" },
+  default: { box: WASH, iconTone: "ink-secondary", hoverTone: "brand" },
+  paper: { box: PAPER, iconTone: "ink-secondary", hoverTone: "ink" },
+  outline: {
+    box: "border border-line bg-surface hover:border-ink active:border-ink",
+    iconTone: "ink",
+    hoverTone: "ink",
+  },
   /** Filled call-to-action (e.g. a send button). */
-  primary: { box: BRAND_FILL, iconTone: "on-brand" },
-} satisfies Record<string, { box: string; iconTone: SemanticColor }>;
+  primary: { box: BRAND_FILL, iconTone: "on-brand", hoverTone: "on-brand" },
+} satisfies Record<string, { box: string; iconTone: SemanticColor; hoverTone: SemanticColor }>;
+
+/** The press area: 32px, or 40px for a bar's main control. */
+const BOXES = { sm: "h-8 w-8", lg: "h-10 w-10" } as const;
 
 export function IconButton({
   icon,
   size = 20,
+  box = "sm",
   variant = "default",
   className,
   disabled,
@@ -23,6 +39,7 @@ export function IconButton({
   /** Required: the glyph is the only visible content, so this is the button's whole name. */
   accessibilityLabel: string;
   size?: number;
+  box?: keyof typeof BOXES;
   variant?: keyof typeof VARIANTS;
   className?: string;
 }) {
@@ -33,15 +50,32 @@ export function IconButton({
       hitSlop={6}
       disabled={disabled}
       className={cn(
-        "h-10 w-10 items-center justify-center rounded-full",
-        PRESS,
-        v.box,
-        disabled && "opacity-40",
+        "items-center justify-center rounded-full",
+        BOXES[box],
+        // Disabled is never a fade and has no hover or press: a filled button turns paper, and
+        // a glyph alone turns faint.
+        disabled
+          ? variant === "primary" && "bg-paper"
+          : cn("transition duration-press ease-out active:scale-[0.94]", v.box),
         className,
       )}
       {...props}
     >
-      <Icon icon={icon} size={size} tone={v.iconTone} />
+      {(state) => (
+        <Icon
+          icon={icon}
+          size={size}
+          tone={
+            disabled
+              ? variant === "primary"
+                ? "ink-muted"
+                : "ink-faint"
+              : isHovered(state) || state.pressed
+                ? v.hoverTone
+                : v.iconTone
+          }
+        />
+      )}
     </Pressable>
   );
 }

@@ -1,8 +1,6 @@
-import type { LucideIcon } from "lucide-react-native";
 import { View } from "react-native";
 import { cn } from "./cn";
-import { Icon } from "./icon";
-import { Text } from "./text";
+import { Text, type TextSize, type TextTone } from "./text";
 
 /**
  * Small count badge (unread counts). Caps display at 99+. Hidden from assistive tech: the
@@ -14,66 +12,48 @@ export function CountBadge({ count, className }: { count: number; className?: st
     <View
       aria-hidden
       className={cn(
-        "min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1",
+        "min-h-[17px] min-w-[17px] items-center justify-center rounded-full bg-brand px-1",
         className,
       )}
     >
-      <Text variant="label" tone="inverse" className="text-[11px] leading-[14px]">
+      <Text variant="label" tone="on-brand" size="2xs">
         {count > 99 ? "99+" : count}
       </Text>
     </View>
   );
 }
 
-const PILL_TONES = {
-  neutral: { box: "bg-surface-sunken", text: "muted", glyph: "ink-muted" },
-  brand: { box: "bg-brand-subtle", text: "brand", glyph: "brand" },
-  accent: { box: "bg-accent-subtle", text: "accent", glyph: "accent-strong" },
-  // Rarity ramp for earned badges — grey, green, blue, gold, the ladder games already
-  // taught everyone. Matches BadgeMedal exactly: one rarity must never wear two colours.
-  common: { box: "bg-rarity-common-bg", text: "rarity-common", glyph: "rarity-common-ink" },
-  uncommon: { box: "bg-rarity-uncommon-bg", text: "rarity-uncommon", glyph: "rarity-uncommon-ink" },
-  rare: { box: "bg-rarity-rare-bg", text: "rarity-rare", glyph: "rarity-rare-ink" },
-  legendary: {
-    box: "bg-rarity-legendary-bg",
-    text: "rarity-legendary",
-    glyph: "rarity-legendary-ink",
-  },
-} as const;
+const TAG_TONES = {
+  brand: { box: "bg-brand", text: "on-brand" },
+  ink: { box: "bg-ink", text: "inverse" },
+  neutral: { box: "bg-surface-sunken", text: "secondary" },
+} as const satisfies Record<string, { box: string; text: TextTone }>;
 
-type PillTone = keyof typeof PILL_TONES;
+const TAG_SIZES = {
+  md: { box: "px-2 py-0.5", text: "xs" },
+  sm: { box: "px-1.5 py-px", text: "2xs" },
+} as const satisfies Record<string, { box: string; text: TextSize }>;
 
 /**
- * Labelled pill for statuses (Pinned, Only you, processing…) and earned badges. `sm` is the
- * inline metadata size; `md` is for standalone chips (profile badges).
+ * A round label in sentence case: roles (Mentor, Team) and statuses (Ready, Cancelled). One to
+ * three words. `sm` sits beside a smaller name (a quoted post's byline).
  */
-export function Pill({
+export function Tag({
   label,
   tone = "neutral",
-  size = "sm",
-  icon,
+  size = "md",
   className,
 }: {
   label: string;
-  tone?: PillTone;
-  size?: "sm" | "md";
-  /** A glyph before the label, in the label's colour. */
-  icon?: LucideIcon;
+  tone?: keyof typeof TAG_TONES;
+  size?: keyof typeof TAG_SIZES;
   className?: string;
 }) {
-  const { box, text, glyph } = PILL_TONES[tone];
+  const { box, text } = TAG_TONES[tone];
+  const dims = TAG_SIZES[size];
   return (
-    <View
-      className={cn(
-        "self-start rounded-full",
-        size === "sm" ? "px-2 py-0.5" : "px-3 py-1.5",
-        icon && "flex-row items-center gap-1",
-        box,
-        className,
-      )}
-    >
-      {icon ? <Icon icon={icon} size={size === "sm" ? 12 : 14} tone={glyph} /> : null}
-      <Text variant="label" className="text-xs" tone={text}>
+    <View className={cn("self-start rounded-full", dims.box, box, className)}>
+      <Text variant="label" tone={text} size={dims.text}>
         {label}
       </Text>
     </View>

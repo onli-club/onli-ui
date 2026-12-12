@@ -1,94 +1,112 @@
 // GENERATED from src/tokens — edit tokens, then `bun run generate`.
 module.exports = {
   "theme": {
+    "borderRadius": {
+      "none": "0px",
+      "sm": "8px",
+      "md": "12px",
+      "lg": "16px",
+      "xl": "24px",
+      "full": "9999px"
+    },
+    "boxShadow": {
+      "none": "0 0 #0000",
+      "card": "0 1px 2px rgba(0, 0, 0, 0.06)",
+      "pop": "0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06)",
+      "float": "0 1px 2px rgba(10, 10, 10, 0.08), 0 8px 24px rgba(10, 10, 10, 0.14), 0 24px 48px rgba(10, 10, 10, 0.12)",
+      "hover": "0 1px 2px rgba(10, 10, 10, 0.06), 0 6px 18px rgba(10, 10, 10, 0.09)",
+      "pill-ink": "0 2px 8px rgba(10, 10, 10, 0.22)",
+      "pill-brand": "0 2px 8px rgba(0, 91, 234, 0.32)"
+    },
     "extend": {
       "colors": {
-        "paper": "#F8F7F4",
+        "paper": "#F2F2F3",
         "surface": "#FFFFFF",
-        "surface-sunken": "#F1EFEA",
-        "surface-hover": "rgba(0, 0, 0, 0.05)",
-        "surface-press": "rgba(0, 0, 0, 0.1)",
+        "surface-sunken": "#EDEDF0",
+        "surface-hover": "#EBF2FE",
+        "surface-press": "#DCE8FD",
         "surface-solid-hover": "#F2F2F2",
         "surface-solid-press": "#E6E6E6",
-        "surface-sunken-hover": "#E8E5DE",
-        "surface-sunken-press": "#D7D3C9",
-        "ink": {
-          "300": "#A9B2AA",
-          "400": "#5D6961",
-          "500": "#57635C",
-          "700": "#232B26",
-          "DEFAULT": "#232B26"
-        },
-        "ink-secondary": "#57635C",
-        "ink-muted": "#5D6961",
-        "ink-faint": "#A9B2AA",
-        "ink-inverse": "#FDFCFA",
-        "line": "#E8E5DE",
-        "line-strong": "#D7D3C9",
-        "line-input": "#858D85",
-        "focus": "#3B7D62",
-        "brand": "#20614E",
-        "brand-strong": "#1A4F40",
-        "brand-deep": "#143D32",
-        "brand-subtle": "#DFEBE4",
-        "brand-faint": "#EFF5F1",
-        "on-brand": "#FDFCFA",
-        "heat-1": "#639A80",
-        "heat-2": "#3B7D62",
-        "heat-3": "#1A4F40",
-        "heat-4": "#0E2B24",
-        "accent": "#DE9A3D",
-        "accent-strong": "#95601A",
-        "accent-subtle": "#FAEDD4",
-        "danger": "#A83F2C",
-        "danger-strong": "#8A3222",
-        "danger-subtle": "#F9E5DE",
-        "like": "#C9573F",
-        "success": "#3B7D62",
-        "rarity-common-bg": "#8A8578",
-        "rarity-common-line": "#5D6961",
-        "rarity-common-ink": "#FDFCFA",
+        "ink": "#111113",
+        "ink-hover": "#1F1F23",
+        "ink-press": "#000000",
+        "ink-secondary": "#45454B",
+        "ink-muted": "#66666E",
+        "ink-faint": "#9A9AA2",
+        "ink-inverse": "#FFFFFF",
+        "ink-inverse-muted": "rgba(255, 255, 255, 0.62)",
+        "ink-inverse-soft": "#C9C9CF",
+        "line": "#DCDCE1",
+        "line-strong": "#C8C8CE",
+        "line-hover": "#C4C4CA",
+        "line-input": "#85858D",
+        "focus": "#005BEA",
+        "focus-on-ink": "#4D8DFF",
+        "brand": "#005BEA",
+        "brand-strong": "#0050CF",
+        "brand-deep": "#0044B0",
+        "brand-subtle": "#E6EEFD",
+        "brand-faint": "#F0F5FE",
+        "brand-edge": "#B3CDF8",
+        "on-brand": "#FFFFFF",
+        "heat-1": "#5890F0",
+        "heat-2": "#005BEA",
+        "heat-3": "#003D9E",
+        "heat-4": "#000000",
+        "danger": "#D92B20",
+        "danger-strong": "#B3231A",
+        "danger-subtle": "#FCE9E7",
+        "danger-edge": "#F2C2BC",
+        "danger-press": "#FDE1DC",
+        "like": "#005BEA",
+        "success": "#1A7F37",
+        "rarity-common-bg": "#85858D",
+        "rarity-common-line": "#66666E",
+        "rarity-common-ink": "#FFFFFF",
         "rarity-uncommon-bg": "#3B7D62",
         "rarity-uncommon-line": "#1A4F40",
-        "rarity-uncommon-ink": "#FDFCFA",
+        "rarity-uncommon-ink": "#FFFFFF",
         "rarity-rare-bg": "#4A7CB5",
         "rarity-rare-line": "#264E7C",
-        "rarity-rare-ink": "#FDFCFA",
+        "rarity-rare-ink": "#FFFFFF",
         "rarity-legendary-bg": "#B87B23",
         "rarity-legendary-line": "#6F4712",
-        "rarity-legendary-ink": "#FDFCFA",
-        "rank-beginner": "#5D6961",
-        "rank-enthusiast": "#B4763C",
-        "rank-practitioner": "#20614E",
-        "rank-specialist": "#2F6098",
-        "rank-mentor": "#7A56B5",
-        "rank-master": "#B87B23",
-        "overlay": "rgba(32, 40, 31, 0.45)",
+        "rarity-legendary-ink": "#FFFFFF",
+        "rank-1": "#F7D117",
+        "rank-2": "#EE8B3B",
+        "rank-3": "#E8557A",
+        "rank-4": "#9C8CF0",
+        "rank-5": "#4F86F2",
+        "rank-6": "#005BEA",
+        "overlay": "rgba(0, 0, 0, 0.5)",
+        "blue": {
+          "50": "#F0F5FE",
+          "100": "#E6EEFD",
+          "300": "#8FB4F8",
+          "400": "#5890F0",
+          "600": "#005BEA",
+          "700": "#0050CF",
+          "800": "#0044B0",
+          "900": "#003D9E"
+        },
+        "grey": {
+          "100": "#F2F2F3",
+          "200": "#EDEDF0",
+          "300": "#DFDFE3",
+          "400": "#C4C4CA",
+          "500": "#9A9AA2",
+          "600": "#85858D",
+          "700": "#66666E",
+          "800": "#45454B"
+        },
+        "red": {
+          "100": "#FCE9E7",
+          "600": "#D92B20",
+          "700": "#B3231A"
+        },
         "green": {
-          "50": "#EFF5F1",
-          "100": "#DFEBE4",
-          "400": "#639A80",
           "500": "#3B7D62",
-          "600": "#20614E",
-          "700": "#1A4F40",
-          "800": "#143D32",
-          "900": "#0E2B24"
-        },
-        "sand": {
-          "50": "#FDFCFA",
-          "100": "#F8F7F4",
-          "200": "#F1EFEA",
-          "300": "#E8E5DE",
-          "400": "#D7D3C9",
-          "600": "#8A8578"
-        },
-        "amber": {
-          "100": "#FAEDD4",
-          "300": "#EFC788",
-          "500": "#DE9A3D",
-          "600": "#B87B23",
-          "700": "#95601A",
-          "800": "#6F4712"
+          "700": "#1A4F40"
         },
         "steel": {
           "500": "#4A7CB5",
@@ -101,68 +119,72 @@ module.exports = {
         "bronze": {
           "500": "#B4763C"
         },
-        "clay": {
-          "100": "#F9E5DE",
-          "500": "#C9573F",
-          "600": "#A83F2C",
-          "700": "#8A3222"
+        "amber": {
+          "600": "#B87B23",
+          "800": "#6F4712"
         }
       },
       "fontFamily": {
         "display": [
-          "Geist_700Bold"
+          "NibPro_400Regular"
+        ],
+        "display-bold": [
+          "NibPro_600SemiBold"
         ],
         "body": [
-          "Geist_400Regular"
+          "Garet_400Regular"
         ],
         "body-md": [
-          "Geist_500Medium"
+          "Garet_440Medium"
         ],
         "body-bold": [
-          "Geist_600SemiBold"
+          "Garet_480SemiBold"
+        ],
+        "tag": [
+          "BleurNeue_700Bold"
         ]
       },
       "fontSize": {
+        "2xs": [
+          "11px",
+          "14px"
+        ],
         "xs": [
           "12px",
           "16px"
         ],
         "sm": [
+          "13px",
+          "18px"
+        ],
+        "base": [
           "14px",
           "20px"
         ],
-        "base": [
-          "16px",
-          "24px"
-        ],
         "lg": [
-          "18px",
-          "26px"
+          "16px",
+          "22px"
         ],
         "xl": [
-          "20px",
-          "28px"
+          "18px",
+          "24px"
         ],
         "2xl": [
-          "24px",
-          "30px"
+          "22px",
+          "28px"
         ],
         "3xl": [
           "28px",
           "34px"
+        ],
+        "4xl": [
+          "36px",
+          "40px"
+        ],
+        "5xl": [
+          "48px",
+          "54px"
         ]
-      },
-      "borderRadius": {
-        "sm": "8px",
-        "md": "10px",
-        "lg": "12px",
-        "xl": "16px",
-        "2xl": "20px",
-        "3xl": "28px"
-      },
-      "boxShadow": {
-        "card": "0 1px 2px rgba(32, 40, 31, 0.05), 0 4px 16px rgba(32, 40, 31, 0.05)",
-        "pop": "0 4px 12px rgba(32, 40, 31, 0.10), 0 12px 32px rgba(32, 40, 31, 0.10)"
       },
       "maxWidth": {
         "reading": "760px",

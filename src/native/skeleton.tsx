@@ -15,7 +15,7 @@ const PULSE = css.keyframes<KeyframeStyle>({
 });
 
 // NativeWind only interops the components it registers (View, Text, Pressable…); a
-// className on Animated.View is dropped, so the size/radius classes go on a plain View.
+// className on Animated.View is dropped, so the size/shape classes go on a plain View.
 export function Skeleton({ className }: { className?: string }) {
   const reduced = useReducedMotion();
   const pulse: CSSStyle<ViewStyle> = reduced
@@ -26,7 +26,7 @@ export function Skeleton({ className }: { className?: string }) {
         animationIterationCount: "infinite",
       };
   return (
-    <View className={cn("overflow-hidden rounded-sm", className)}>
+    <View className={cn("overflow-hidden", className)}>
       <Animated.View style={[{ flex: 1, backgroundColor: semantic["surface-sunken"] }, pulse]} />
     </View>
   );

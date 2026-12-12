@@ -10,6 +10,11 @@ onli-creators both build on, with its CSS in `@onli/ui/css/panel.css` (hand-writ
 never imports it. `bun run typecheck` checks it with its own `tsconfig.panel.json` (DOM and
 `vite/client`).
 
+This repository is public and never contains a font file. The kit only names the brand's
+families (Nib Pro, Garet, Bleur Neue) and their weights; each consumer ships the files itself.
+The logo is `@onli/ui/logo`, and the brand's grid pattern `@onli/ui/brand-art`.
+
+- Brand rollout: [docs/BRANDING.md](docs/BRANDING.md)
 - Tokens and visual language: [docs/TOKENS.md](docs/TOKENS.md)
 - Components: [docs/COMPONENTS.md](docs/COMPONENTS.md) (the panel kit under "Panel kit")
 - Cross-repo plan: `onli-server/docs/DESIGN-SYSTEM.md`

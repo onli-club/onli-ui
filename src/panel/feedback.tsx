@@ -165,7 +165,7 @@ function ToastRow({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
-      className="animate-tray-in pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-pop"
+      className="animate-tray-in pointer-events-auto flex w-full max-w-md items-center gap-3 border border-ink bg-surface px-4 py-3"
     >
       {item.tone === "success" && <Check size={16} className="shrink-0 text-success" aria-hidden />}
       {danger && <AlertCircle size={16} className="shrink-0 text-danger" aria-hidden />}

@@ -137,7 +137,7 @@ export function Card({
   padded?: boolean;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+    <div className="overflow-hidden border border-line bg-surface">
       {(title || actions) && (
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
           <div className="min-w-0">
@@ -179,7 +179,7 @@ export function Reorder({
   return (
     <div
       className={cn(
-        "flex w-fit shrink-0 overflow-hidden rounded-md border border-line-strong",
+        "flex w-fit shrink-0 overflow-hidden border border-line-strong",
         direction === "row"
           ? "flex-row divide-x divide-line-strong"
           : "flex-col divide-y divide-line-strong",
@@ -267,7 +267,7 @@ export function Table({
       // biome-ignore lint/suspicious/noArrayIndexKey: placeholders with no identity
       <tr key={i} aria-hidden className="border-b border-line last:border-b-0">
         <td colSpan={99} className="px-5 py-3.5">
-          <div className="h-4 animate-pulse rounded bg-surface-sunken motion-reduce:animate-none" />
+          <div className="h-4 animate-pulse bg-surface-sunken motion-reduce:animate-none" />
         </td>
       </tr>
     ));
@@ -483,7 +483,7 @@ function tablistKeys<T extends string>(
 }
 
 /**
- * Pill switcher on a sunken track, the web twin of the app's `Segmented`: a `tablist` whose
+ * Switcher on a sunken track, the web twin of the app's `Segmented`: a `tablist` whose
  * tabs move with the arrow keys and hold one Tab stop between them.
  */
 export function Segmented<T extends string>({
@@ -502,7 +502,7 @@ export function Segmented<T extends string>({
       role="tablist"
       aria-label={label}
       onKeyDown={tablistKeys(options, value, onChange)}
-      className="inline-flex gap-1 rounded-full bg-surface-sunken p-1"
+      className="inline-flex gap-1 bg-surface-sunken p-1"
     >
       {options.map((o) => {
         const active = o.value === value;
@@ -515,9 +515,9 @@ export function Segmented<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={cn(
-              "rounded-full px-4 py-1.5 font-body-md text-sm transition-colors",
+              "px-4 py-1.5 font-body-md text-sm transition-colors",
               active
-                ? "bg-surface text-ink shadow-card"
+                ? "bg-surface text-ink"
                 : "text-ink-muted hover:bg-surface-hover active:bg-surface-press",
               FOCUS,
             )}
@@ -582,7 +582,7 @@ export function Tabs<T extends string>({
 const PILL_TONES = {
   neutral: "bg-surface-sunken text-ink-muted",
   brand: "bg-brand-subtle text-brand",
-  accent: "bg-accent-subtle text-accent-strong",
+  accent: "bg-ink text-ink-inverse",
   danger: "bg-danger-subtle text-danger",
   success: "bg-brand-subtle text-brand",
   // Rarity ramp — grey, green, blue, gold, the ladder games already taught everyone.
@@ -599,7 +599,7 @@ export function Pill({ tone = "neutral", children }: { tone?: PillTone; children
   return (
     <span
       className={cn(
-        "inline-block whitespace-nowrap rounded-full px-2 py-0.5 font-body-md text-xs",
+        "inline-block whitespace-nowrap px-2 py-0.5 font-body-md text-xs",
         PILL_TONES[tone],
       )}
     >
@@ -659,7 +659,7 @@ export function Chips<T extends string>({
             aria-pressed={on}
             onClick={() => onChange(o.value)}
             className={cn(
-              "rounded-full border px-3 py-1 font-body-md text-xs transition-colors",
+              "border px-3 py-1 font-body-md text-xs transition-colors",
               on
                 ? "border-brand bg-brand-subtle text-brand"
                 : "border-line-strong text-ink-secondary hover:bg-surface-hover active:bg-surface-press",
@@ -732,7 +732,7 @@ export function Button({
       disabled={disabled}
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-body-md transition-colors disabled:pointer-events-none disabled:opacity-40",
+        "inline-flex shrink-0 items-center justify-center whitespace-nowrap font-body-md transition-colors disabled:pointer-events-none disabled:opacity-40",
         BUTTON_SIZES[size],
         BUTTON_VARIANTS[variant],
         FOCUS,
@@ -744,7 +744,7 @@ export function Button({
   );
 }
 
-/** Text-only action for dense rows, where even an `xs` pill would be too much furniture. */
+/** Text-only action for dense rows, where even an `xs` button would be too much furniture. */
 export function LinkButton({
   children,
   onClick,
@@ -767,7 +767,7 @@ export function LinkButton({
       onClick={onClick}
       className={cn(
         // Padded (and pulled back by the same amount) so the target is 24px without moving the text.
-        "rounded-sm px-1 py-1 font-body-md text-xs transition-colors",
+        "px-1 py-1 font-body-md text-xs transition-colors",
         tones[tone],
         FOCUS,
         className,
@@ -791,17 +791,21 @@ export function inputCls({
   size = "md",
   invalid = false,
   mono = false,
+  pill = false,
   className,
 }: {
   /** `sm` is the dense nested form (course outline), pairing with Button size="xs". */
   size?: "sm" | "md";
   invalid?: boolean;
   mono?: boolean;
+  /** A search box: a pill. Every other text box has the app's 12px corners, never square. */
+  pill?: boolean;
   className?: string;
 } = {}) {
   return cn(
-    "rounded-lg border bg-surface text-sm text-ink placeholder:text-ink-muted focus:outline-none disabled:opacity-40",
-    size === "sm" ? "px-3 py-1" : "px-3 py-2",
+    "border bg-surface text-sm text-ink placeholder:text-ink-muted focus:outline-none disabled:opacity-40",
+    pill ? "rounded-full px-4" : "rounded-md px-3",
+    size === "sm" ? "py-1" : "py-2",
     invalid ? "border-danger focus:border-danger" : "border-line-input focus:border-focus",
     mono ? "font-mono" : "font-body",
     className,
@@ -877,7 +881,7 @@ export function Select({
       aria-label={ariaLabel}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "rounded-lg border border-line-input bg-surface px-3 py-2 font-body text-sm text-ink focus:border-focus focus:outline-none",
+        "h-9 rounded-md border border-line-input bg-surface px-3 font-body text-sm text-ink focus:border-focus focus:outline-none",
         className,
       )}
     >
@@ -956,15 +960,15 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-40",
-        checked ? "bg-brand" : "bg-surface-sunken",
+        "relative inline-flex h-5 w-9 shrink-0 items-center transition-colors disabled:opacity-40",
+        checked ? "bg-brand" : "bg-ink-muted",
         FOCUS,
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "size-4 rounded-full bg-surface shadow-card transition-transform duration-150 ease-out-strong",
+          "size-4 bg-surface transition-transform duration-150 ease-out-strong",
           checked ? "translate-x-4.5" : "translate-x-0.5",
         )}
       />
@@ -1034,7 +1038,7 @@ export function Note({
   return (
     <p
       role={tone === "danger" ? "alert" : tone === "success" ? "status" : undefined}
-      className={cn("rounded-lg px-4 py-2 font-body text-sm", NOTE_TONES[tone], className)}
+      className={cn("px-4 py-2 font-body text-sm", NOTE_TONES[tone], className)}
     >
       {children}
     </p>
@@ -1047,7 +1051,7 @@ export function Note({
  */
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-xl border border-line bg-surface px-4 py-3.5">
+    <div className="border border-line bg-surface px-4 py-3.5">
       <p className="font-display text-2xl tracking-[-0.4px] text-ink">{value}</p>
       <p className="mt-0.5 font-body text-sm text-ink-muted">{label}</p>
       {hint && <p className="mt-0.5 font-body text-xs text-ink-muted">{hint}</p>}
@@ -1057,7 +1061,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 
 /** A 16:9 picture at list size (64×36). No `src` draws the empty frame, so rows stay aligned. */
 export function Thumbnail({ src }: { src: string | null }) {
-  const frame = "h-9 w-16 shrink-0 rounded-md bg-surface-sunken";
+  const frame = "h-9 w-16 shrink-0 bg-surface-sunken";
   if (!src)
     return (
       <span className={cn(frame, "flex items-center justify-center text-ink-faint")}>
@@ -1211,7 +1215,7 @@ export function PickList({
     </p>
   );
   return (
-    <div className={cn("overflow-y-auto rounded-lg border border-line", PICK_LIST_HEIGHTS[height])}>
+    <div className={cn("overflow-y-auto border border-line", PICK_LIST_HEIGHTS[height])}>
       {prompt ? (
         line(prompt)
       ) : loading ? (
@@ -1307,7 +1311,7 @@ export function Spinner() {
 
 const PROGRESS_TONES = {
   brand: "bg-brand",
-  accent: "bg-accent",
+  accent: "bg-ink",
   success: "bg-success",
   danger: "bg-danger",
 } as const;
@@ -1335,11 +1339,11 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pct === null ? undefined : Math.round(pct * 100)}
-      className="h-1 w-full overflow-hidden rounded-full bg-surface-sunken"
+      className="h-1 w-full overflow-hidden bg-surface-sunken"
     >
       <div
         className={cn(
-          "h-full w-full rounded-full",
+          "h-full w-full",
           PROGRESS_TONES[tone],
           pct === null
             ? "animate-progress-sweep origin-left"
@@ -1438,7 +1442,7 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "animate-modal-in relative w-full rounded-xl border border-line bg-surface p-6 shadow-pop focus:outline-none",
+          "animate-modal-in relative w-full border border-ink bg-surface p-6 focus:outline-none",
           width === "wide" ? "max-w-2xl" : "max-w-modal",
         )}
       >
@@ -1510,14 +1514,14 @@ export function FormModal({
 /** A 28px icon-only button: a menu trigger, a close X, a row's open or play. */
 export const iconButtonCls = (tone: "muted" | "brand" = "muted") =>
   cn(
-    "flex size-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-surface-hover active:bg-surface-press disabled:opacity-40",
+    "flex size-7 shrink-0 items-center justify-center transition-colors hover:bg-surface-hover active:bg-surface-press disabled:opacity-40",
     tone === "brand" ? "text-brand hover:text-brand-strong" : "text-ink-muted hover:text-ink",
     FOCUS,
   );
 
-/** A small round icon-only button beside a line of a list: the upload tray's, a picked file's. */
-export const roundIconButtonCls =
-  "shrink-0 rounded-full p-1.5 text-ink-muted transition-[color,transform] duration-150 ease-out-strong hover:bg-surface-hover hover:text-ink active:scale-90 active:bg-surface-press";
+/** A small icon-only button beside a line of a list: the upload tray's, a picked file's. */
+export const listIconButtonCls =
+  "shrink-0 p-1.5 text-ink-muted transition-[color,transform] duration-150 ease-out-strong hover:bg-surface-hover hover:text-ink active:scale-90 active:bg-surface-press";
 
 /**
  * A right-hand sheet for editing one record, so the list it came from stays in view. The route
@@ -1575,7 +1579,7 @@ export function Drawer({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          "animate-drawer-in absolute inset-y-0 right-0 flex w-full flex-col border-line border-l bg-surface shadow-pop focus:outline-none",
+          "animate-drawer-in absolute inset-y-0 right-0 flex w-full flex-col border-ink border-l bg-surface focus:outline-none",
           size === "lg" ? "max-w-3xl" : "max-w-xl",
         )}
       >
@@ -1716,7 +1720,7 @@ function MenuPanel({
         tabIndex={-1}
         style={style}
         onKeyDown={onKeyDown}
-        className="z-50 flex min-w-48 flex-col rounded-lg border border-line bg-surface p-1 shadow-pop focus:outline-none"
+        className="z-50 flex min-w-48 flex-col border border-ink bg-surface p-1 focus:outline-none"
       >
         {items.map((item) => (
           <button
@@ -1730,7 +1734,7 @@ function MenuPanel({
               item.onSelect();
             }}
             className={cn(
-              "rounded-md px-3 py-2 text-left font-body text-sm transition-colors focus:bg-surface-hover focus:outline-none",
+              "px-3 py-2 text-left font-body text-sm transition-colors focus:bg-surface-hover focus:outline-none",
               item.disabled
                 ? "cursor-not-allowed text-ink-faint"
                 : cn(

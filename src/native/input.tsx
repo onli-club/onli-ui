@@ -14,14 +14,14 @@ export function Input({
   return (
     <View className={className}>
       {label ? (
-        <Text variant="label" tone="secondary" className="mb-2">
+        <Text variant="label" className="mb-2">
           {label}
         </Text>
       ) : null}
       <TextInput
         accessibilityLabel={accessibilityLabel ?? label}
         className={cn(
-          "rounded-lg border border-line-input bg-surface px-4 py-3 font-body text-base text-ink focus:border-focus",
+          "rounded-md border border-line-input bg-surface px-3 py-2 font-body text-base text-ink focus:border-focus focus:ring-1 focus:ring-inset focus:ring-focus",
           multiline && "min-h-[120px]",
         )}
         placeholderTextColor={semantic["ink-muted"]}

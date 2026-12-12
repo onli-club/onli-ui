@@ -1,9 +1,9 @@
 /* GENERATED from src/tokens — edit tokens, then `bun run generate`. Shared web base styles; import after the Tailwind entry. */
 
-/* All scrollbars: pill thumb only, no track. */
+/* All scrollbars: thumb only, no track. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d7d3c9 transparent;
+  scrollbar-color: #c8c8ce transparent;
 }
 ::-webkit-scrollbar {
   width: 6px;
@@ -13,11 +13,10 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d7d3c9;
-  border-radius: 9999px;
+  background: #c8c8ce;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a9b2aa;
+  background: #9a9aa2;
 }
 ::-webkit-scrollbar-corner {
   background: transparent;
@@ -27,7 +26,7 @@
    field that keeps its border signal instead) wins over it. */
 @layer base {
   :focus-visible {
-    outline: 2px solid #3b7d62;
+    outline: 2px solid #005bea;
     outline-offset: 2px;
   }
 }

@@ -35,7 +35,7 @@ export function FormError({
       role={tone === "danger" ? "alert" : "status"}
       aria-live={tone === "danger" ? "assertive" : "polite"}
       className={cn(
-        card && "flex-row items-start gap-3 rounded-xl px-4 py-3",
+        card && "flex-row items-start gap-3 rounded-lg px-4 py-3",
         card && (tone === "danger" ? "bg-danger-subtle" : "bg-surface-sunken"),
         className,
       )}

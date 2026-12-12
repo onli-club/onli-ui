@@ -3,31 +3,36 @@ import { join } from "node:path";
 import { primitives, semantic } from "../src/tokens/colors";
 import { cssEasing, motion } from "../src/tokens/motion";
 import { layout, radii, shadows } from "../src/tokens/shape";
-import { fontFamilies, fontSizes, fontWeights, webFontFamily } from "../src/tokens/typography";
-import { wordmarkSizes } from "../src/wordmark";
+import { fontFamilies, fontSizes, fontWeights, webFontFamilies } from "../src/tokens/typography";
 
 const root = join(import.meta.dir, "..");
 const banner = "GENERATED from src/tokens — edit tokens, then `bun run generate`.";
 
 const { sidebar, rail, ...columns } = layout;
 
-const colors: Record<string, string | Record<string, string>> = { ...semantic };
-for (const [name, scale] of Object.entries(primitives)) {
-  const entries = Object.fromEntries(Object.entries(scale).map(([k, v]) => [k, v]));
-  const existing = colors[name];
-  colors[name] = typeof existing === "string" ? { DEFAULT: existing, ...entries } : entries;
-}
+type FontToken = keyof typeof fontFamilies;
+type WebFamily = (typeof webFontFamilies)[FontToken];
+
+const fallbacks: Record<WebFamily, string> = {
+  "Nib Pro": "Georgia, serif",
+  Garet: "ui-sans-serif, system-ui, sans-serif",
+  "Bleur Neue": '"Garet", sans-serif',
+};
+const fontStack = (token: FontToken, family: string) =>
+  `"${family}", ${fallbacks[webFontFamilies[token]]}`;
+const fontTokens = Object.keys(fontFamilies) as FontToken[];
 
 const preset = {
   theme: {
+    // Replace Tailwind's scales instead of extending them: only the kit's radii and shadows exist.
+    borderRadius: Object.fromEntries(Object.entries(radii).map(([k, v]) => [k, `${v}px`])),
+    boxShadow: shadows,
     extend: {
-      colors,
+      colors: { ...semantic, ...primitives },
       fontFamily: Object.fromEntries(Object.entries(fontFamilies).map(([k, v]) => [k, [v]])),
       fontSize: Object.fromEntries(
         Object.entries(fontSizes).map(([k, [size, line]]) => [k, [`${size}px`, `${line}px`]]),
       ),
-      borderRadius: Object.fromEntries(Object.entries(radii).map(([k, v]) => [k, `${v}px`])),
-      boxShadow: shadows,
       // content columns are max-widths; the fixed shell columns are widths (w-sidebar / w-rail)
       maxWidth: Object.fromEntries(Object.entries(columns).map(([k, v]) => [k, `${v}px`])),
       width: { sidebar: `${sidebar}px`, rail: `${rail}px` },
@@ -55,13 +60,18 @@ for (const [name, value] of Object.entries(semantic)) cssVars.push(`  --color-${
 for (const [name, scale] of Object.entries(primitives))
   for (const [step, value] of Object.entries(scale))
     cssVars.push(`  --color-${name}-${step}: ${value};`);
-for (const [name, family] of Object.entries(fontFamilies))
-  cssVars.push(`  --font-${name}: "${family}", ui-sans-serif, system-ui, sans-serif;`);
+for (const name of fontTokens)
+  cssVars.push(`  --font-${name}: ${fontStack(name, fontFamilies[name])};`);
 for (const [name, [size, line]] of Object.entries(fontSizes)) {
   cssVars.push(`  --text-${name}: ${size}px;`);
   cssVars.push(`  --text-${name}--line-height: ${line}px;`);
 }
-for (const [name, value] of Object.entries(radii)) cssVars.push(`  --radius-${name}: ${value}px;`);
+// Replaces Tailwind's radius and shadow scales with the kit's. `rounded-none` and `rounded-full`
+// are static utilities in v4, so only the steps between them become variables.
+cssVars.push("  --radius-*: initial;");
+for (const [name, value] of Object.entries(radii))
+  if (name !== "none" && name !== "full") cssVars.push(`  --radius-${name}: ${value}px;`);
+cssVars.push("  --shadow-*: initial;");
 for (const [name, value] of Object.entries(shadows)) cssVars.push(`  --shadow-${name}: ${value};`);
 for (const [name, value] of Object.entries(layout))
   cssVars.push(`  --container-${name}: ${value}px;`);
@@ -77,7 +87,7 @@ const thumbHover = semantic["ink-faint"].toLowerCase();
 const focusRing = semantic.focus.toLowerCase();
 const baseCss = `/* ${banner} Shared web base styles; import after the Tailwind entry. */
 
-/* All scrollbars: pill thumb only, no track. */
+/* All scrollbars: thumb only, no track. */
 * {
   scrollbar-width: thin;
   scrollbar-color: ${thumb} transparent;
@@ -91,7 +101,6 @@ const baseCss = `/* ${banner} Shared web base styles; import after the Tailwind 
 }
 ::-webkit-scrollbar-thumb {
   background: ${thumb};
-  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: ${thumbHover};
@@ -111,27 +120,22 @@ const baseCss = `/* ${banner} Shared web base styles; import after the Tailwind 
 `;
 writeFileSync(join(root, "src/css/base.css"), baseCss);
 
-// Native registers one TTF per weight, so `font-body-bold` names a family. The web has a
-// single `Geist` family, so the family tokens are re-pointed at it and the weight is applied
-// separately — Tailwind v4 has no `--font-*--font-weight` modifier, hence the base rules.
-const webStack = `"${webFontFamily}", ui-sans-serif, system-ui, sans-serif`;
-const webFontHref = `https://fonts.googleapis.com/css2?family=${webFontFamily}:wght@${Object.values(
-  fontWeights,
-)
-  .slice()
-  .sort((a, b) => a - b)
-  .join(";")}&display=swap`;
-const webFamilyVars = Object.keys(fontFamilies)
-  .map((name) => `  --font-${name}: ${webStack};`)
+// Native registers one family per token, so `font-body-bold` names a family. The web loads
+// the three real families, so the family tokens are re-pointed at them and each token's
+// weight is applied separately — Tailwind v4 has no `--font-*--font-weight` modifier, hence
+// the base rules.
+const webFamilyList = [...new Set(Object.values(webFontFamilies))]
+  .map((family) => `"${family}"`)
+  .join(", ");
+const webFamilyVars = fontTokens
+  .map((name) => `  --font-${name}: ${fontStack(name, webFontFamilies[name])};`)
   .join("\n");
-const webWeightRules = Object.entries(fontWeights)
-  .map(([name, weight]) => `  .font-${name} {\n    font-weight: ${weight};\n  }`)
+const webWeightRules = fontTokens
+  .map((name) => `  .font-${name} {\n    font-weight: ${fontWeights[name]};\n  }`)
   .join("\n");
 const fontsWebCss = `/* ${banner} Web consumers only; @import after theme.css.
-   Requires ${webFontFamily} from Google Fonts — add to the host HTML <head>:
-   <link rel="preconnect" href="https://fonts.googleapis.com">
-   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link rel="stylesheet" href="${webFontHref}"> */
+   This package ships no font files: the consumer declares the families itself with
+   @font-face, under exactly these names: ${webFamilyList}. */
 @theme {
 ${webFamilyVars}
 }
@@ -141,29 +145,6 @@ ${webWeightRules}
 }
 `;
 writeFileSync(join(root, "src/css/fonts-web.css"), fontsWebCss);
-
-// The wordmark for web consumers: same metrics as the RN `Wordmark`, so it is never hand-built.
-// `.wordmark` alone is the default size, as `<Wordmark>` is; every other size is a modifier.
-const { md: defaultWordmark, ...wordmarkModifiers } = wordmarkSizes;
-const wordmarkMetrics = (m: { fontSize: number; lineHeight: number; letterSpacing: number }) =>
-  `  font-size: ${m.fontSize}px;\n  line-height: ${m.lineHeight}px;\n  letter-spacing: ${m.letterSpacing}px;`;
-const wordmarkRules = Object.entries(wordmarkModifiers)
-  .map(([name, m]) => `.wordmark-${name} {\n${wordmarkMetrics(m)}\n}`)
-  .join("\n");
-const wordmarkCss = `/* ${banner} Web consumers only; @import after fonts-web.css.
-   <span class="wordmark wordmark-sm">Onli<span class="wordmark-dot">.</span></span> */
-.wordmark {
-  font-family: var(--font-display);
-  font-weight: ${fontWeights.display};
-  color: var(--color-brand-strong);
-${wordmarkMetrics(defaultWordmark)}
-}
-.wordmark-dot {
-  color: var(--color-accent);
-}
-${wordmarkRules}
-`;
-writeFileSync(join(root, "src/css/wordmark.css"), wordmarkCss);
 
 // Plain-JS tokens for consumers with no TypeScript loader in front of node_modules
 // (onli-server runs `node dist/index.js`). `./tokens` in package.json points here; the
@@ -185,10 +166,8 @@ const tokenExports = {
   motion,
   fontFamilies,
   fontWeights,
-  webFontFamily,
-  webFontHref,
+  webFontFamilies,
   fontSizes,
-  wordmarkSizes,
 };
 const tokensDir = join(root, "src/tokens/dist");
 mkdirSync(tokensDir, { recursive: true });
@@ -206,5 +185,5 @@ writeFileSync(
 );
 
 console.log(
-  "wrote src/tailwind/preset.js, src/css/theme.css, src/css/base.css, src/css/fonts-web.css, src/css/wordmark.css, and src/tokens/dist/",
+  "wrote src/tailwind/preset.js, src/css/theme.css, src/css/base.css, src/css/fonts-web.css, and src/tokens/dist/",
 );
