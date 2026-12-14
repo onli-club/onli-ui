@@ -23,6 +23,8 @@
     "./badge-art": "./src/badge-art.ts",
     "./badge-medal-svg": "./src/badge-medal-svg.ts",
     "./rank-art": "./src/rank-art.ts",
+    "./spring": "./src/spring.ts",
+    "./edge-fade": "./src/edge-fade.ts",
     "./rank-insignia-svg": "./src/rank-insignia-svg.ts",
     "./panel": "./src/panel/index.ts",
     "./panel/encode": "./src/panel/encode.ts"

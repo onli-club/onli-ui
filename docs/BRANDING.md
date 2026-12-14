@@ -1279,8 +1279,8 @@ slides stay a later decision; Events is still "Soon").
   active one fills with `ink` over 6 s. Right: "n of N" (`xs`), previous and next (28px square
   buttons, 1px `line-strong`), pause or play. Phone: the bars and pause only; swiping changes slide.
 - **Autoplay** 6000 ms. Paused while the pointer or keyboard focus is inside it, while a touch is
-  down, while the window or screen is not in view, and after the member presses pause (stays
-  paused until play). Choosing a slide or using an arrow restarts the 6 s. Under reduced motion
+  down, and while the window or screen is not in view. No Pause control (removed 2026-12-14:
+  each slide already holds long enough). Choosing a slide or using an arrow restarts the 6 s. Under reduced motion
   nothing autoplays and the active bar is solid.
 - **Transition** a 450 ms crossfade on desktop; a horizontal swipe pager on touch. One
   implementation for web and native if it can; the implementer chooses and reports why.
@@ -1290,8 +1290,7 @@ slides stay a later decision; Events is still "Soon").
   new slide is announced politely when the member moves it. Decorative art is hidden.
 - **Strings (new, to confirm in the wording pass):** "Highlights", "Next class", "Reward ready",
   "Certificate", "Your certificate is ready", "Join class", "View class", "View reward", "View
-  certificate", "Expires {date}", "Previous slide", "Next slide", "Pause slides", "Play slides",
-  "Slide n of N".
+  certificate", "Expires {date}", "Previous slide", "Next slide", "Slide n of N".
 
 ### 9.3 Scope, tests and acceptance
 - No server, admin or new dependency. No copy-to-clipboard. `spark-3d.png` is copied from
@@ -1637,7 +1636,8 @@ on phones and below `xl`; the phone keeps 12px gutters with no clipping.
   insignia keep their API. Check where a rank colour is a text or icon tone (§8.2 says fills only).
 - **`Segmented` `variant="pill"`** (Top/New): a white pill track with a 1px `line` edge, the
   thumb a black pill sliding under the current label (white text), 36px tall. Existing callers
-  keep the default look but get the radii.
+  keep the default look but get the radii. *Amended 2026-12-14:* the thumb springs to the new
+  option on the dock's spring (§11.11).
 - **`ClimbChart`** (§11.5), **`SparkGlyph`** (the white four-point star in Write's circle; take
   the path from the brand star in `_shared/logos/onli-star-icon` or the mock's inline svg),
   **`Ring`** (a circular progress arc, `stroke-dasharray`, used by the streak, the Continue chip,
@@ -1674,7 +1674,8 @@ on phones and below `xl`; the phone keeps 12px gutters with no clipping.
   `docs/ARCHITECTURE.md`): cell widths come from `useWindowDimensions`. *Amended by §11.11:* from
   `md` every place shows its glyph and label, as the mock-up's `.dock`; on a phone the idle
   places are glyphs and the current one is labelled, in cells worked out from the window; the
-  white pill glides.
+  white pill glides. *Amended 2026-12-14:* on a phone the current place is as wide as its label
+  needs, so the dock changes width with it, and the dock moves on a spring (§11.11).
   It replaces `TabBar` (its sliding square goes; keep its rules: `tabBarShown` and the phone
   post page hiding it, the `TabBarHeight` context, the press scale, reduced motion).
 - **Clearance:** from `lg` the page scroller runs behind the dock and every page ends with 108px
@@ -1919,17 +1920,37 @@ same day and checked in his running app at 1440, 1280 and 390.
   610 wide at 1440 (the mock-up's 640 includes a two-digit count) and the same on every tab. On a
   phone 5px round 46px items, 14px over the safe area, idle places their glyph alone, the current
   one labelled in a 140px cell, so the dock is 334 at 390 whichever place is current; the count
-  an 18px pill at the glyph's corner.
+  an 18px pill at the glyph's corner. *Amended 2026-12-14 (Himanshu: the 140px cell left
+  "Profile" with room to spare):* the current place is as wide as what it holds, its glyph 16px
+  in (Profile's photo 8, its ring round with the pill's end), its label 8px after and 18px after
+  the label (16 on Profile), the places 2px apart; so at 375 the dock is 301 wide on Community,
+  256 on Learn, 284 on Members and 262 on Profile, and its glyphs alone, 200, on Search and
+  Activity. A window too narrow for a label gives it what is left and ends it in an ellipsis
+  (at 320 "Community" still fits). Each label is measured by itself, never the dock
+  (`phoneDockCells`, `phonePlaceWidth`; onli-app `docs/ARCHITECTURE.md` → The dock).
 - **Animation:** the dock's white pill glides to the new place (translate and width, 260ms,
   `easeCSS.inOut`), the phone's cells widening and narrowing with it, the glyph's two colours
-  cross-fading; every screen on the web enters with a fade from 8px down (240ms, ease-out) on
+  cross-fading (*amended 2026-12-14, Himanshu: "bouncy fluffy", in sync, "ultra smooth on
+  mobile, no lag":* the dock moves on a spring at every width, the kit's `SPRING`, 7% past
+  its mark, there in 190ms, settled by 640ms, the one motion allowed past 300ms. On a phone the
+  places widen and narrow on it, so the dock's width overshoots and settles, and the pill travels
+  in step and settles with its place, never leaving the dock; every piece moves by `transform`
+  alone, so a page busy opening cannot stall it, and a tap moves the dock a frame before the tab
+  opens. From `md`, where the dock's width never changes, the pill's front end overshoots as far
+  as the row leaves it, none at its first and last places, and its back end sinks at most half
+  its new place's padding into it. Under reduced motion nothing moves. onli-app
+  `docs/MOTION.md` → Dock. *Same day, Himanshu: "do the same for tablets and desktop and also
+  our tabs should have this as well":* from `md` too the pill moves by `transform` alone, and
+  every switch's thumb, `Segmented`, springs the same way, its ends capped as the dock's are;
+  the spring is the kit's, `tokens.motion.spring`, `COMPONENTS.md` → SpringView); every screen on the web enters with a fade from 8px down (240ms, ease-out) on
   each tab change, push and Back, animating `top` (not a transform) so no fixed child is ever
   re-anchored; none under reduced motion. Native keeps its navigators' transitions.
 - **Still different from the screenshots:** every dock label is Garet 440 (the mock-up sets the
   current one at 480, which would change the dock's width between tabs); on a phone the Profile
   place shows its label when current (the mock-up hides it, which would narrow the dock); the
   current phone place keeps 16px before its glyph rather than hugging its label (the widths are
-  arithmetic, never measured); the members and data are Himanshu's local data, not the mock-up's
+  arithmetic, never measured; *amended 2026-12-14:* it hugs its label now, each label measured
+  by itself); the members and data are Himanshu's local data, not the mock-up's
   sample content (Meera, the cohort's posts, a 5 count).
 
 ## 12. Rolling The climb out to every other screen (2026-11-26)
@@ -2143,8 +2164,9 @@ and 390x844 against `shots/profile.png` and `shots/phone.png`.
 - **Panes:** the toggle's counts are the kit `Segmented` count tags (blue until §16, quiet grey
   since), not the mock's plain
   "Posts 41". Certificates shows only when there are certificates. Below `xl` the side cards
-  (streak, badges, newest certificate, reward) come under the card and before the toggle, because
-  the Posts pane is an endless list; the phone mock shows the climb first.
+  (streak, badges) are in the Progress pane, under the climb and before Working toward
+  (2026-12-14; until then they came under the card and before the toggle, which put the tabs a
+  long scroll down on a phone); the phone mock shows the climb first.
 - **Standing pane:** `ClimbCard` (the desk's card, its chart at the column's inner width; no
   "Last 12 weeks", no month axis, no hint line: the chart is the ladder, §11.5, and there is no
   hint datum), then the ledger under today's title "Where it came from" (not the mock's "What
@@ -2319,7 +2341,8 @@ seen with its "recording appears here" card, and the player's controls on a post
   0-wide measurement counted as placed and the real one then glided from it (frozen in a hidden
   window). Now a box needs a width (`pillBox`), the pill glides only on a change of place
   (`dockGlides`, both tested in `lib/shell.test.ts`), the current item draws its own white pill
-  until its box is measured, and the items remount at `md` so they are measured there. From `md`
+  until its box is measured, and the items remount at `md` so they are measured there (since
+  2026-12-14 `dockGlides` is `trackPlace`, §11.11). From `md`
   the geometry stays measured, since the items are as wide as their labels; on a phone it is
   `phoneDockCells`.
 - **Removed with their last users:** `NotesPanel` and its fold, `readNotesPanelOpen` /
@@ -2749,12 +2772,11 @@ them; the desk and the dock unchanged around it.
   failed and never retries it. A reload with the server up draws all of them; nothing in the
   code skipped them.
 - **Controls:** as the mock-up: pills 8px (6 on a phone), the current 32 (26) in ink or white with
-  the 3px spectrum bar; Pause a 28px pill (a 32px disc on a phone); previous and next 40px discs
+  the 3px spectrum bar; previous and next 40px discs
   20px over the card's edges, shown under a mouse or with focus inside, on fine pointers from `md`.
-  Under reduced motion the Pause pill is not drawn (§9.4: it would have nothing to do) and the bar
-  is full. One slide draws no controls. The indicators are a tablist ("Show {n} of {N}"), the
-  slides groups "{n} of {N}" (not the mock's "{n} of {N}: {kind}"), Pause "Pause highlights" /
-  "Play highlights", the arrows "Previous highlight" / "Next highlight", as the mock-up names them.
+  Under reduced motion the bar is full. Pause was a 28px pill (a 32px disc on a phone) until
+  2026-12-14, when Himanshu removed it: each slide already holds long enough. One slide draws no controls. The indicators are a tablist ("Show {n} of {N}"), the
+  slides groups "{n} of {N}" (not the mock's "{n} of {N}: {kind}"), the arrows "Previous highlight" / "Next highlight", as the mock-up names them.
   The arrow keys turn it while focus is inside, as the mock-up's script does.
 - **Holds:** a finger down on it also holds it, and so does Home not being the screen in front
   (a pushed post page, another tab), besides the tab or app being in the background.

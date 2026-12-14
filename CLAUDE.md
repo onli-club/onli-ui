@@ -29,8 +29,15 @@ Token-first design system shared by `onli-app` (NativeWind 4 / Tailwind 3.4), th
 - `src/logo.ts` — the logo as SVG strings (`@onli/ui/logo`): drawn by `Wordmark` in the app and
   as a data-URI image in the panels.
 - `src/brand-pictograms.ts` — the brand's own icons (plane, zigzag, sparkle, compass, arrow, globe, clover, star, gem, the spark and the club's ovals) taken unchanged from the Branding folder, with `pictogram()` to fit and paint one; every badge and rank emblem that needs a symbol uses one before anything is drawn new (`docs/COMPONENTS.md` → Badge art).
+- `src/spring.ts` — the one spring's framework-free geometry (`@onli/ui/spring`): its sampled
+  curve and where the pieces of a pill drawn by `transform` go, for `SpringView`, `SpringPill`
+  and the app's dock; covered by `bun run test`.
+- `src/edge-fade.ts` — the scroll fades' framework-free arithmetic (`@onli/ui/edge-fade`, the two
+  the app draws with also from `@onli/ui`): how a fade comes in (`fadeOpacity`) and its eased paint
+  (`FADE_STOPS`), shared by the app's `EdgeFade` and onli-admin's `FadeScroll`; covered by
+  `bun run test`.
 - `src/progress-art.ts` — framework-free geometry for `Ring` and `ClimbChart` and the spectrum
-  sampled at a point (`spectrumAt`, the one export from `@onli/ui`), covered by `bun run test`.
+  sampled at a point (`spectrumAt`, also exported from `@onli/ui`), covered by `bun run test`.
 
 ## Rules specific to this repo
 - Fonts are weight-specific families: never use `font-semibold`/`font-bold` weight utilities

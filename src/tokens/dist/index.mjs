@@ -157,6 +157,10 @@ export const motion = {
       0,
       1
     ]
+  },
+  "spring": {
+    "bounce": 0.35,
+    "response": 0.4
   }
 };
 export const fontFamilies = {

@@ -109,19 +109,22 @@ export function Button({
   }, [title, reduced, progress]);
   const fade: CSSStyle<ViewStyle> =
     dip === 0 ? {} : { animationName: DIP, animationDuration: DIP_MS };
-  // The fill is a style, not a class: NativeWind drops a className on an animated view.
+  // The fill is a style, not a class: NativeWind drops a className on an animated view. It grows
+  // from its left edge by `transform`, which a busy page cannot stall.
   const fill: CSSStyle<ViewStyle> | null = busy
     ? {
         position: "absolute",
         left: 0,
+        right: 0,
         top: 0,
         bottom: 0,
-        width: `${Math.min(1, Math.max(0, progress)) * 100}%`,
         backgroundColor: semantic["brand-subtle"],
+        transform: [{ scaleX: Math.min(1, Math.max(0, progress)) }],
+        transformOrigin: "left",
         ...(reduced
           ? {}
           : {
-              transitionProperty: "width",
+              transitionProperty: "transform",
               transitionDuration: motion.duration.fast,
               transitionTimingFunction: EASE_OUT,
             }),

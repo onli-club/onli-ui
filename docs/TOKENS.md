@@ -157,12 +157,18 @@ module (`Easing.bezier(...motion.curve.out)`).
 | `ease-in-out` | `0.77, 0, 0.175, 1` | Movement from one place on screen to another |
 | `ease-drawer` | `0.32, 0.72, 0, 1` | Sheets and drawers |
 
+`motion.spring` (`bounce` 0.35, `response` 0.4 s) is the one spring, for what moves from one
+place to another and lands with a bounce: the app's dock and every `Segmented` thumb (2026-12-14).
+It runs 7% past its mark, gets there in 190ms and settles by 640ms; components take it as
+`SPRING` (COMPONENTS.md → SpringView), never as a class.
+
 **Animate transform and opacity only, never `ease-in`, nothing over 300ms.** Width, height,
-padding and colour changes cost a layout pass on every frame — the one deliberate exception is
-the segmented indicator, which animates its width because the options have different labels.
-`ease-in` starts slow and ends fast, which reads as the interface hesitating; entrances and
-feedback are `ease-out`, movement is `ease-in-out`. Anything longer than the drawer is
-something the person is waiting on rather than watching.
+padding and colour changes cost a layout pass on every frame, on the main thread a page opening
+at that moment holds: something that changes width as it moves, a switch's thumb, is drawn in
+pieces that each scale and slide (`SpringPill`). `ease-in` starts slow and ends fast, which reads
+as the interface hesitating; entrances and feedback are `ease-out`, movement is `ease-in-out`.
+Anything longer than the drawer is something the person is waiting on rather than watching; the
+spring's move is done within 300ms, and only its last ripple settles after.
 
 Every animation is gated on `useReducedMotion()` (see `docs/COMPONENTS.md`): the end state
 still applies, it just arrives without the travel.

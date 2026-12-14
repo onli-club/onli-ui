@@ -1,8 +1,8 @@
 # Components (`src/native/`)
 
 React Native + NativeWind, shipped as TS source. `className` (where offered) is for
-margins/layout tweaks only — visual identity stays inside the component. Avatar,
-ConfirmButton, Icon, Ring and ClimbChart take no `className`.
+margins/layout tweaks only — visual identity stays inside the component. Avatar, Icon, Ring
+and ClimbChart take no `className`.
 Import from `@onli/ui`.
 
 Shape is pills and circles (BRANDING.md §11.1): buttons, icon buttons, chips, tags, the
@@ -50,7 +50,7 @@ paper fill inside a `line` edge and a muted label, no hover, no press. Nothing u
 | Black pill | `ink` | `ink-hover` `#1F1F23`, `shadow-pill-ink` | `ink-press` (black), scale .97 | `INK_FILL` + `PRESS`; `Button variant="ink"`; Write |
 | Blue pill | `brand` | `brand-strong`, `shadow-pill-brand` | `brand-deep`, scale .97 | `BRAND_FILL` + `PRESS`; `Button` `primary` |
 | Ghost pill, chip, a poll's choice | white, `line-strong` edge | edge `ink` | `surface-hover` fill, edge `ink`, scale .97 | `GHOST`; `Button` `secondary`; `Chip` (`GHOST_REST` and `GHOST_HOVER`, its halves: a chip hovers only when it can be pressed); the app's `PollCard` |
-| Danger pill | white, `danger` label, `danger-edge` | `danger-subtle`, edge `danger` | `danger-press`, scale .97 | `DANGER_FILL`; `Button` `danger`; `ConfirmButton` |
+| Danger pill | white, `danger` label, `danger-edge` | `danger-subtle`, edge `danger` | `danger-press`, scale .97 | `DANGER_FILL`; `Button` `danger` |
 | White pill on blue or black | white | a 3px white halo at 30% | scale .97 | `Button variant="on-brand"`; the player's play |
 | Orb | white, `line` edge | `surface-hover`, `brand-edge` edge, glyph `brand`, label `ink`, 2px up | `surface-press`, scale .96 | the app's `ChannelOrbs`, onboarding's channels |
 | Dock item, controls on black or a photo | `ink-inverse-soft` on black | white at 12% (18% for the player's and viewer's glyph buttons), glyph and label white | white at 20% (30%), scale .97 | the app's `Dock`, video player, photo viewer, cropper |
@@ -113,7 +113,8 @@ and 2× for `selectable` user content (`maxFontSizeMultiplier` overrides). Contr
   would need two style commits), and the view is keyed by a dip counter because a CSS
   animation only replays when its name changes or the view remounts.
 - `progress` (0–1) turns the button into its own progress indicator: a `brand-subtle` fill
-  grows behind the label (width transition over `fast`, none under reduce-motion), the button
+  grows behind the label from its left edge (a `scaleX` transition over `fast`, by `transform`
+  so a busy page cannot stall it; none under reduce-motion), the button
   is busy but not dimmed, and label changes do not dip, because a percentage that ticks is one
   state, not a change of state. Used by the composer's video button while a clip is prepared
   and uploaded.
@@ -228,38 +229,59 @@ separator. An
 idle option under the pointer or the finger wears the pale blue wash with its label in
 `brand-strong` and its glyph in `brand`; its focus ring is drawn inside it.
 
-One round indicator (white on `shadows.card`, or black for `pill`) **slides** between the
-options rather than each option re-colouring: a single reanimated view under the labels,
-transitioning to the active option's measured x and width over `duration-base` on
-`ease-in-out`. Each option reports its box through `onLayout`; the indicator is invisible until
-the selected option's first measurement (so it never flashes at x=0), and until then that
-option draws its own thumb, so the first frame already shows what is selected (the dock does
-the same). Only a change of value glides: the first placement, a re-measure after a resize and
-any change under `useReducedMotion()` are a `transitionDuration` of 0 for that update, not a
-separate path. The option the thumb last came to rest on is kept (`settled`), and it glides
-while that differs from `value`. Only the labels change colour
-on their own (`default`, black, on the white indicator, `inverse` on the black one ↔ `muted`). The indicator is styled inline,
-since NativeWind drops a `className` on an animated view.
-
-The indicator animates `width` as well as `transform` because the options differ in width:
-the one deliberate exception to TOKENS.md's transform-and-opacity rule (`width` is a layout
-property, reflowed on every frame of the slide).
+One round thumb (white on `shadows.card`, or black for `pill`) **springs** between the options
+rather than each option re-colouring: a `SpringPill` under the labels (below), on the same
+spring as the app's dock (2026-12-14, Himanshu: "our tabs should have this as well", as coherent
+as possible), by `transform` alone, so a pane rendering as it switches cannot stall it. Its end
+in front overshoots as far as the row leaves it, so none at the first and last options, and its
+end behind sinks at most half the option's side into it (8px, 6 for `small`; `pillKeeps`). Each
+option reports its box through `onLayout`; the thumb is not drawn until the selected option's
+first measurement (so it never flashes at x=0), and until then that option draws its own thumb,
+so the first frame already shows what is selected (the dock does the same). Only a change of
+value moves it: the first placement, a re-measure after a resize and any change under
+`useReducedMotion()` put it where it belongs at once. The option it is on and the one it left
+are kept (`track`), and a second change before the spring has settled starts from where the
+thumb is. Only the labels change colour on their own (`default`, black, on the white thumb,
+`inverse` on the black one ↔ `muted`).
 
 The padding lives on an outer view and the options on an inner one with none. Yoga positions
 an absolute child from its parent's *border* edge while the web positions it from the *padding*
 edge, so a padded parent would put the indicator 4px off on one of the two platforms; with no
 padding between them, the indicator and the measured x share one origin everywhere.
 
+## SpringView, SpringPill
+The one spring (`tokens.motion.spring`, TOKENS.md → Motion) and what moves on it, by `transform`
+alone. `<SpringView x sx spring moving from …ViewProps>` is a view placed by `translateX` and
+`scaleX` (about its centre) that springs to a new place when `moving`, otherwise is simply there.
+`spring` is `SPRING.settle` (the whole spring: there in 190ms, 7% past, settled by 640ms),
+`SPRING.arrive` (the same, cut where it first gets there, for what keeps pace with something on
+`settle` but must not pass its mark) or `springKept(keep)` (`settle` keeping `keep`, 0 to 1, of
+its overshoot). On native it is reanimated's CSS transition, run off the JS thread. On the web
+(`spring-view.web.tsx`) it plays the move as a Web Animation of `transform` through the spring's
+97 sampled points, each stretch linear, which Chrome and Safari both run on the compositor: a CSS
+`linear()` timing function would do in Chrome, but Safari runs it on the main thread (WebKit bug
+312407), where a page rendering at that moment would stall it. A move begun before the last has
+ended starts from where that one has the view, read from its clock; `from` (web only) starts it
+from somewhere else.
+
+`<SpringPill left right height color moving keeps shadow>` is a pill drawn as `SpringView`s: two
+round ends, each on its own curve (`keeps`, from `pillKeeps(from, to, end, SPRING_OVER, pad)`:
+the end in front keeps the overshoot its row leaves room for, the end behind sinks at most half
+its new place's `pad` into it), and two pieces reaching from each end's centre toward the other's
+(`pillReach`, three quarters of the way), so they always meet and neither passes the other end's
+centre. Drawn from the top left corner of the view it is in, taking no taps. `Segmented`'s thumb
+and the app's dock pill from `md`; the app's phone dock draws its own pieces with `SpringView`,
+since its pill keeps pace with a dock that changes width.
+
+The geometry is framework-free in `src/spring.ts` (`@onli/ui/spring` too, for tests that cannot
+load React Native): `springCurve`, `capOvershoot`, `springAt`, `stretchTo`, `pillReach` and
+`pillKeeps`, covered by `bun run test`, which moves a pill over every pair of places in a dock's
+row and two switches' and over a second move taking over from the first, and checks it stays in
+its row, whole, clear of what its place holds, and lands.
+
 ## EmptyState
 `<EmptyState icon title message action>` — centered; the icon sits in a 64px `neutral`
 `IconTile`, the title is the `heading` variant, `action` slot for a Button.
-
-## ConfirmButton
-`<ConfirmButton label confirmLabel onConfirm>` — two-tap destructive pattern (first tap
-arms for 8s, second fires). Arming is announced and reported as `expanded`. A compact pill
-button with 10px hitSlop, so the target still reaches 44px. Unarmed it is the danger pill
-(`DANGER_FILL`), armed a solid `danger` fill; both carry a 1px border, so arming never changes
-its size. Works on web and native; no Alert.
 
 ## Icon
 `<Icon icon={Home} size tone strokeWidth fill>` — lucide wrapper wired to semantic colors

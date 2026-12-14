@@ -1,27 +1,22 @@
 import type { LucideIcon } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { type LayoutChangeEvent, Pressable, View, type ViewStyle } from "react-native";
-import Animated, { type CSSStyle } from "react-native-reanimated";
-import { motion, semantic, shadows } from "../tokens";
+import { type LayoutChangeEvent, Pressable, View } from "react-native";
+import { pillKeeps } from "../spring";
+import { semantic, shadows } from "../tokens";
 import { useReducedMotion } from "./a11y";
 import { cn } from "./cn";
-import { EASE_IN_OUT } from "./easing";
+import { SPRING, SPRING_OVER } from "./easing";
 import { Icon } from "./icon";
 import { isHovered, WASH } from "./recipes";
+import { SpringPill } from "./spring-pill";
 import { Text } from "./text";
-
-// A style, not classes: NativeWind drops a className on an Animated.View.
-const INDICATOR = {
-  position: "absolute",
-  left: 0,
-  top: 0,
-  bottom: 0,
-  borderRadius: 9999,
-  pointerEvents: "none",
-} as const;
 
 /** `small` options: 13px labels with 12px sides. */
 const SMALL = { option: "h-7 justify-center px-3", label: "font-body-bold text-[13px]" } as const;
+/** An option's sides, which the thumb's end behind sinks at most half of into it as it lands. */
+const SIDES = { small: 12, look: 16 } as const;
+
+type Rect = { x: number; width: number; height: number };
 
 /**
  * `default` is a white thumb on a sunken track; `pill` (Top and New, and every switch since
@@ -82,49 +77,63 @@ export function Segmented<T extends string>({
 }) {
   const look = LOOKS[variant];
   const reduced = useReducedMotion();
-  const [rects, setRects] = useState<Record<string, { x: number; width: number }>>({});
+  const [rects, setRects] = useState<Record<string, Rect>>({});
   // Undefined until the option reports its box; until then that option draws its own thumb.
   const rect = rects[value];
-  const measured = rect !== undefined;
   /**
-   * The option the thumb last came to rest on: it differs from `value` while the thumb glides, and
-   * only a change of value glides, never the first placement or a resize.
+   * The option the thumb is on and the one it left, once it is measured. Only a change of value
+   * moves it, never the first placement or a resize, and it moves until the spring has settled.
    */
-  const [settled, setSettled] = useState<T | null>(null);
-  const glide = measured && !reduced && settled !== null && settled !== value;
+  const [track, setTrack] = useState<{ value: T; from: T | null } | null>(null);
+  const [moving, setMoving] = useState(false);
+  if (rect && track?.value !== value) {
+    const glide = track !== null && !reduced;
+    setTrack({ value, from: glide ? track.value : null });
+    setMoving(glide);
+  }
   useEffect(() => {
-    if (!measured || settled === value) return;
-    if (!glide) {
-      setSettled(value);
-      return;
-    }
-    const t = setTimeout(() => setSettled(value), motion.duration.base);
+    // a new move, `track`, starts the wait again
+    if (!moving || track === null) return;
+    const t = setTimeout(() => setMoving(false), SPRING.settle.duration);
     return () => clearTimeout(t);
-  }, [measured, settled, value, glide]);
-
-  const style: CSSStyle<ViewStyle> = {
-    opacity: rect ? 1 : 0,
-    width: rect?.width ?? 0,
-    transform: [{ translateX: rect?.x ?? 0 }],
-    transitionProperty: ["transform", "width"],
-    transitionDuration: glide ? motion.duration.base : 0,
-    transitionTimingFunction: EASE_IN_OUT,
-  };
+  }, [moving, track]);
+  const from = moving && track?.from != null ? rects[track.from] : undefined;
+  const side = small ? SIDES.small : SIDES.look;
+  const keeps =
+    rect && from
+      ? pillKeeps(
+          from,
+          rect,
+          Math.max(...Object.values(rects).map((r) => r.x + r.width)),
+          SPRING_OVER,
+          { left: side, right: side },
+        )
+      : undefined;
 
   const measure = (key: T) => (e: LayoutChangeEvent) => {
-    const { x: nx, width: nw } = e.nativeEvent.layout;
+    const { x, width, height } = e.nativeEvent.layout;
     setRects((prev) => {
       const cur = prev[key];
-      return cur && cur.x === nx && cur.width === nw
+      return cur && cur.x === x && cur.width === width && cur.height === height
         ? prev
-        : { ...prev, [key]: { x: nx, width: nw } };
+        : { ...prev, [key]: { x, width, height } };
     });
   };
 
   return (
     <View className={cn("self-start", look.track, className)}>
       <View accessibilityRole="tablist" className="flex-row gap-1">
-        <Animated.View aria-hidden style={[INDICATOR, look.thumb, style]} />
+        {rect ? (
+          <SpringPill
+            left={rect.x}
+            right={rect.x + rect.width}
+            height={rect.height}
+            color={look.thumb.backgroundColor}
+            shadow={"boxShadow" in look.thumb ? look.thumb.boxShadow : undefined}
+            moving={moving}
+            keeps={keeps}
+          />
+        ) : null}
         {options.map((o) => {
           const active = o.value === value;
           return (
@@ -136,7 +145,7 @@ export function Segmented<T extends string>({
               hitSlop={6}
               onLayout={measure(o.value)}
               onPress={() => onChange(o.value)}
-              style={active && !measured ? look.thumb : undefined}
+              style={active && !rect ? look.thumb : undefined}
               // the wash would paint over the indicator, so only an unselected option wears it
               className={cn(
                 "rounded-full transition-colors duration-fast focus-visible:-outline-offset-2",

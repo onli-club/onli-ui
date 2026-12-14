@@ -1,3 +1,4 @@
+export { FADE_STOPS, fadeOpacity } from "./edge-fade";
 export { announce, currentState, headingLevel, useReducedMotion } from "./native/a11y";
 export { Avatar, type AvatarImageProps } from "./native/avatar";
 export { CountBadge, Tag } from "./native/badge";
@@ -8,8 +9,8 @@ export { Card } from "./native/card";
 export { Chip } from "./native/chip";
 export { ClimbChart } from "./native/climb-chart";
 export { cn } from "./native/cn";
-export { ConfirmButton } from "./native/confirm-button";
 export { Divider } from "./native/divider";
+export { SPRING, SPRING_OVER, type Spring, springKept } from "./native/easing";
 export { EmptyState } from "./native/empty-state";
 export { FormError } from "./native/form-error";
 export { Icon } from "./native/icon";
@@ -43,8 +44,19 @@ export { Segmented } from "./native/segmented";
 export { Skeleton } from "./native/skeleton";
 export { gradientStyle, SpectrumLine } from "./native/spectrum-line";
 export { Spinner } from "./native/spinner";
+export { SpringPill } from "./native/spring-pill";
+export { SpringView, type SpringViewProps } from "./native/spring-view";
 export { Text } from "./native/text";
 export { Wordmark } from "./native/wordmark";
 export { spectrumAt } from "./progress-art";
+export {
+  capOvershoot,
+  pillKeeps,
+  pillReach,
+  type Span,
+  springAt,
+  springCurve,
+  stretchTo,
+} from "./spring";
 export * as tokens from "./tokens";
 export type { RankStep } from "./tokens/colors";
