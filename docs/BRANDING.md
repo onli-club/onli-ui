@@ -2590,8 +2590,9 @@ column; the window minus 24 on a phone), turning through slides.
 - Docs: `ARCHITECTURE.md`, `MOTION.md`, §9 and §11.6 notes superseded here.
 
 ### 13.4 Club doors: Events and Members
-Not built until the features exist. The designed Events and Members pages
-(`events.html`, `members.html`, `events-members-phone.html`) are the target for when they do:
+Both doors are open: Members since 2026-11-27, Events since 2026-12-15 (onli-server/docs/EVENTS-2026-12-15.md).
+The designed Events and Members pages
+(`events.html`, `members.html`, `events-members-phone.html`) were the first target for them:
 heading row, Upcoming / Past toggle, event cards with Register pills, a live card with Join;
 Members with a 48px pill search, All / Mentors / Following, one card of rows with Follow pills.
 Their dock items come from §13.2's flags. The app links (iOS and Android) wait for the store
