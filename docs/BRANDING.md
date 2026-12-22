@@ -1694,6 +1694,7 @@ on phones and below `xl`; the phone keeps 12px gutters with no clipping.
   gaps up first (down to 300 and 24), then nothing scrolls sideways; the main column stays 600.
   Without the desk (`lg` to `xl`) the block is orbs + main, centred. Learn and Settings keep their
   main areas inside the same block width so the bar's ends never move between routes.
+  Updated on 1 December 2026 (main 680, desk 360); see the later decision entry around line 3246.
 - **Phone, Home and the batch page:** below `lg` the header is a 56px row: `Wordmark` left,
   Write right (smaller: 36px). `HomeBar` and its menu button go (the orbs row replaces the menu).
   Other screens keep their `PageHeader`.
