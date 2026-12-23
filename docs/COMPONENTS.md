@@ -496,7 +496,7 @@ globe, clover, star, gem), the spark and the club's stacked ovals, held unchange
 { bold })`. `bold` fattens one by a same-colour round stroke: the brand's strokes are about 6% of
 the box, which is 2px at 40px, so a badge read small asks for a little more. Only what the brand
 has no symbol for (a bubble, a flame, a mortarboard, a clapper, a picture, a person, a heart,
-brackets) is drawn new, in the same idiom.
+brackets, and the 20 of 2026-12-22, BRANDING.md §27) is drawn new, in the same idiom.
 
 Rules for adding one, all learned by drawing the sets and looking at them at 40px:
 - **One bold subject**, one flat colour (`Art` takes the ink and nothing else).
@@ -554,8 +554,9 @@ at 20); it is clear from 36. It draws its own frame: never set it on a tile or a
 ## Badge icons (`@onli/ui/badge-icons`)
 A curated 48-icon subset of [Lucide](https://lucide.dev), exported as `badgeIcons`
 (name → inline SVG string), `isBadgeIcon`, and `getBadgeIcon` (look names up through the
-getter, as for channel icons). 24 are the shipped badges; the rest are spares
-so staff can add a badge in the admin panel without a deploy.
+getter, as for channel icons). Every seeded badge has its own drawing, so its icon is only the
+fallback a kit without that drawing shows; the spares let staff add a badge in the admin panel
+without a deploy.
 
 Monochrome stroke art, deliberately unlike the flat multi-colour channel icons: a badge's
 colour is its rarity, so the glyph must not compete for it. `currentColor` is left in the
