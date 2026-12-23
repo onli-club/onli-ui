@@ -2591,8 +2591,9 @@ column; the window minus 24 on a phone), turning through slides.
 - Docs: `ARCHITECTURE.md`, `MOTION.md`, §9 and §11.6 notes superseded here.
 
 ### 13.4 Club doors: Events and Members
-Not built until the features exist. The designed Events and Members pages
-(`events.html`, `members.html`, `events-members-phone.html`) are the target for when they do:
+Both doors are open: Members since 2026-11-27, Events since 2026-12-15 (onli-server/docs/EVENTS-2026-12-15.md).
+The designed Events and Members pages
+(`events.html`, `members.html`, `events-members-phone.html`) were the first target for them:
 heading row, Upcoming / Past toggle, event cards with Register pills, a live card with Join;
 Members with a 48px pill search, All / Mentors / Following, one card of rows with Follow pills.
 Their dock items come from §13.2's flags. The app links (iOS and Android) wait for the store
@@ -3305,6 +3306,22 @@ same list built three ways. onli-app only; no kit change.
 - Off-scale corners went to the scale: notifications 20 to 24, the members directory and the Members
   page's top-members teaser to 24, the desk's Top members 14 to 24, the leaderboard's rows 16 to 24
   and its podium tiles 18 to 16.
+
+## 27. Twenty more badge drawings (2026-12-22)
+
+He asked for 20 more badges and approved the list with a drawing named for each (onli-server
+`docs/PROGRESSION.md`, "Badges"). The brand has no symbol for any of them, so all are drawn new in
+the pictograms' idiom: one flat colour, heavy solid shapes, real holes, each measured and centred
+(`FIT`), checked at 40 and 28px and in its locked grey.
+
+- White: First Vote a ballot box, On the Guest List a ticket.
+- Pale blue: Warm Welcome an open door, Team Player two linked rings, Showcase an easel, Night Owl a
+  crescent moon and a star, Note Taker a notebook.
+- Club Blue: First to Reply a stopwatch, Columnist a pen nib, Panellist a microphone, Worth Sharing
+  two looping arrows, Talk of the Club a megaphone, Crowd Favourite a rosette with a heart, Early
+  Riser a rising sun, Comeback a boomerang, Half Century a raised cricket bat and the ball,
+  Lifelong Learner a stack of books, Official Selection a film reel.
+- The spectrum: All-Rounder a wheel of six parts, one for each craft; Award Winner a trophy.
 
 ## 6. Known follow-ups outside these three repos
 
