@@ -98,14 +98,20 @@ and 2× for `selectable` user content (`maxFontSizeMultiplier` overrides). Contr
   ring does not show on the brand). Each variant's hover and press are the table in Hover and
   press. `disabled` draws the paper fill inside a 1px `line` edge (an inset ring, so the size
   never changes; without it a disabled button on the paper lost its shape) and a muted label with
-  no hover and no press, never a fade; `loading` keeps the variant's look under its spinner. `size`: `sm` (28px, `px-3`), `md` (36px, `px-4`), `lg` (40px, `px-5`).
+  no hover and no press, never a fade; a disabled `ghost` has no shape to keep, so it is its muted
+  label alone. On the web a `sm` or `md` button's tap area reaches 44px through `HIT` / `HIT_MD`
+  (recipes.ts), an invisible `::after`, since react-native-web ignores `hitSlop`. `tool` is a ghost in a row of tools inside a card:
+  10px sides, so a row at `-ml-2.5` has its first glyph under the words above and its wash 6px clear
+  of a card's 16px padding. `loading` keeps the variant's look under its spinner. `size`: `sm` (28px, `px-3`), `md` (36px, `px-4`), `lg` (40px, `px-5`).
 - `icon` takes a lucide icon component, before the label, or after it with `iconPosition="end"`
   (an arrow that points onward: the hero's Continue). Web gets hover states; all get pressed
   states.
-- `loading` swaps the label for a spinner visually only: the button keeps `title` as its
+- `loading` hides the label and stands a spinner over its place, so the button never changes size
+  (it shrank to the spinner until 2026-12-23). The change is visual only: the button keeps `title` as its
   accessible name and reports `busy`, so assistive tech never hears an unnamed control.
 - Pressing dips the whole button to 97% over `duration-press` alongside the colour change.
-- A `title` that changes on a mounted button (Join → Leave) crossfades instead of snapping:
+- A `title` whose numbers alone change ("Resend in 29s") is one label counting, and does not dip.
+- Any other `title` that changes on a mounted button (Join → Leave) crossfades instead of snapping:
   the icon and label sit in a reanimated view that dips to 40% and comes back. Never on mount,
   and skipped under `useReducedMotion()`. That view carries the icon/label gap as a number —
   NativeWind drops a `className` on an animated view, so the gap cannot be a class. The dip
@@ -121,7 +127,7 @@ and 2× for `selectable` user content (`maxFontSizeMultiplier` overrides). Contr
 
 ## IconButton
 `<IconButton icon accessibilityLabel size box variant …>` — a round button, 32px (`box="sm"`,
-the default) or 40px (`box="lg"`: the top bar's gear), with 6px hitSlop, so the small one's
+the default) or 40px (`box="lg"`: the top bar's gear), with 6px of tap area round it (`HIT_ROUND` on the web, `hitSlop` on native), so the small one's
 target reaches 44px. `size` is the glyph's. `accessibilityLabel` is **required**: the glyph is the
 only content, so the label is the button's whole name to a screen reader ("Back", "Search",
 "Close"). `variant` says where it sits (Hover and press): `default` (inside a white card or a
@@ -201,11 +207,13 @@ loading indicator, so it is exempt from the token durations. Reduced motion drop
 animation and holds it at a flat 0.75 opacity.
 
 ## ListRow
-`<ListRow title subtitle left right chevron dense onPress accessibilityRole>` —
+`<ListRow title subtitle left right chevron dense inset onPress accessibilityRole>` —
 settings/notification style row. `dense` is the compact variant (rails, secondary lists):
 tighter padding, label-weight two-line title, caption subtitle, 16px chevron. With `onPress`
 the row is a `button`; pass `accessibilityRole="link"` when it navigates. `subtitle` is a
 string or a node: a node goes under the title as it is, for a line of icon + value facts.
+`inset` is a row in a white card's list: 6px sides, so in rows 14px from the card's edge its content
+starts 20px in, under the card's title (BRANDING.md §26).
 Pressable, it wears `ROW`: the pale blue wash under the pointer, `surface-press` pressed, its focus
 ring inside the row. `left` is a node, or a function of whether the row is lit (under the pointer
 or the finger) for a glyph that turns `brand` then (`tone={lit ? "brand" : "ink-secondary"}`, or an
@@ -371,7 +379,7 @@ carousel draws the course slide's at 84 (60 on a phone), stroke 7, `onColor`.
 ## ClimbChart
 `<ClimbChart step fraction names rankKeys width accessibilityLabel>` — where the member stands on the
 six-rung ladder, not a history (BRANDING.md §11.5; `climbGeometry` in `src/progress-art.ts`):
-`width` by 190. Six dotted `line-strong` guide lines, evenly spaced from Beginner (16px over the
+`width` by `CLIMB_HEIGHT` (190, exported for a loading outline). Six dotted `line-strong` guide lines, evenly spaced from Beginner (16px over the
 bottom) to Master (14px under the top), each with the rung's hexagon emblem (`rankKeys`, Beginner
 first; 28px, BRANDING.md §17) centred 20px left of the name and the rung's name (`names`, Garet
 `sm`, `ink-muted`, the member's own in ink at 480) in the right 100px: the emblem at full strength up

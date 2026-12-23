@@ -1976,7 +1976,8 @@ each, every batch seen on screen (1440, 1280, 1100, 390) and approved before the
     is this, not `PageHeader`'s band. Below `lg` a screen reached by a push keeps a 40px round
     back button (white, 1px `line` edge) before the title; at `lg` and up there is no back button
     (the orbs, the dock and the browser's Back say where you are).
-  - **Cards:** white, radius 24, no border, 20px padding (16 on a phone), 12px apart on `paper`.
+  - **Cards:** white, radius 24, no border, 20px padding (on a phone 16 in posts, comments, channel
+    tiles, notes and the composer, 20 in every other card, §26), 12px apart on `paper`.
     Rows inside a card are separated by 12px of space or a 1px `line` inset, never a full-bleed
     divider. A list of people or items is ONE card with rows (radius 16 on hover).
   - **Controls:** pills (28, 36, 40), inputs `md` (a search or composer field `full`), chips and
@@ -2940,8 +2941,8 @@ labels with 12px sides). The `brand` look went in §16: every switch is the blac
   month; Most active days, this month), not the mock's "Highest ranks, this month" / "Longest
   streaks, this month" (§14.1). The month note names the IST month ("since 1 November").
 - **Follow pills** are the kit's `sm` (28px; the mock draws 32, and the kit's `cn` cannot override
-  a size class): black with a plus, ghost with a check (`FollowButton ink`, only on this page; the
-  rest of the app keeps its blue Follow). Your own directory row has no Follow.
+  a size class): black with a plus, ghost with a check. *Superseded 2026-12-23 (§26): blue, as
+  everywhere else in the app, with no plus.* Your own directory row has no Follow.
 - **Photos:** a member with no photo shows the kit's person glyph, not the mock's initials.
 - **"You":** a member not listed on a board (nothing to show) gets no row; a new member's row reads
   "New this month" (the page: "New this month" in place of "You are 14th"; the desk: "You" with "New
@@ -3140,7 +3141,9 @@ rules, and what changed (onli-app, plus the kit's disabled button; COMPONENTS.md
   blue, inside a white pill on a `line` edge; your vote stays solid blue. Facebook draws its polls
   the same way, so the look is familiar.
 - **A disabled button keeps its shape on the paper**: the paper fill now sits inside a 1px `line`
-  edge (an inset ring, so no size change).
+  edge (an inset ring, so no size change). *Since 2026-12-23* a disabled ghost, which has no shape,
+  is its muted label alone: the composer's three tools turned into grey pills that touched the blue
+  frame.
 - The orbs keep their pale fill: their 2px blue ring or `brand-edge` edge gives them their shape.
 
 ## 20. Learn, detail pass (2026-11-30)
@@ -3306,6 +3309,37 @@ same list built three ways. onli-app only; no kit change.
 - Off-scale corners went to the scale: notifications 20 to 24, the members directory and the Members
   page's top-members teaser to 24, the desk's Top members 14 to 24, the leaderboard's rows 16 to 24
   and its podium tiles 18 to 16.
+
+- **Since 2026-12-23** (Himanshu, onli-app/docs/DETAIL-AUDIT-2026-12-23.md): every card stands 12px
+  from a phone's edges, on every page. An unread notification is its row on the pale blue wash, the
+  one a new comment wears, and no blue dot (§12.2, §12.8). On a phone that row's wash, and the blue
+  edge of your own leaderboard place, stand 8px from the card's edge, not 14, so the content keeps
+  room inside them without moving.
+- **One set of left edges on a phone** (2026-12-23): cards at 12px; titles, section headings, pill
+  switches, search fields and loose buttons on the paper at 16, under the wordmark and Back; a
+  card's words 20px into it (posts, comments, channel tiles, notes and the composer 16). The identity card, the
+  Settings forms, the leaderboard, class and resource rows and Activity were each 2 to 8px off. The
+  Settings pages' own rows start 20px in too now, and a class's status circle is 40px, a resource
+  row's (§12.3). The rank ring's edge, not the photo's, meets that line.
+- The phone dock keeps 8px free each side at its widest (it was 12): "Community" lost its end at 360.
+- **His choices from the same list** (2026-12-23, "Go ahead"):
+  - **Follow and Join are blue everywhere** (`primary`), a class's and an event's Join too; white on
+    a dark slide, where blue would not stand out. Black stays the way on: Continue, Next, Publish.
+  - **People in a list** have a 40px photo and a 15px name: the directory (44 before), followers and
+    following, search, likes, votes and mentors (32 and 13), the leaderboard on a phone (36), the
+    desk's Top members (36 and 14). A follower's row is the directory's row. The search dropdown and
+    the @ suggestions are menus and stay smaller; comments stay a step under posts.
+  - **Titles only in the four headings' sizes** (§16): Continue's 26 and a phone's 18px weeks, a
+    film's 28 and 36, the vote banner's 21 and 36, the results card's 22/26 and 28/32, the Events
+    banner's 26 and 30, sign-in's, onboarding's and the notices' 28 on a phone (24 now), the event
+    and badge pop-ups' 26 (24 now).
+  - **Share on WhatsApp is one white pill** with the share glyph, on white, paper, black or blue; its
+    white circle where a phone has no room beside a title. It had five looks.
+  - **The leaderboard's two switches are one size**, the small one.
+  - **The vote banner moves once** as it opens, then rests; its light and rim looped for ever.
+  - **An event card's date circle, and "Live now", stand at the cover's top right**: at the left the
+    circle covered the logo a cover carries there.
+  - "Where it came from" has no lines between its rows.
 
 ## 27. Twenty more badge drawings (2026-12-22)
 

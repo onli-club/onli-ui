@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, type PressableProps, type ViewStyle } from "react-native";
+import { Pressable, type PressableProps, StyleSheet, View, type ViewStyle } from "react-native";
 import Animated, { type CSSStyle, css } from "react-native-reanimated";
 import { type SemanticColor, semantic } from "../tokens/colors";
 import { motion } from "../tokens/motion";
@@ -9,7 +9,7 @@ import { cn } from "./cn";
 import { EASE_OUT } from "./easing";
 import { Icon } from "./icon";
 import type { KeyframeStyle } from "./keyframes";
-import { BRAND_FILL, DANGER_FILL, GHOST, INK_FILL, PRESS, WASH } from "./recipes";
+import { BRAND_FILL, DANGER_FILL, GHOST, HIT, HIT_MD, INK_FILL, PRESS, WASH } from "./recipes";
 import { Spinner } from "./spinner";
 import { Text, type TextTone } from "./text";
 
@@ -17,10 +17,14 @@ type Size = "sm" | "md" | "lg";
 
 // gap is a number, not a class: the icon and label live inside an Animated.View, and
 // NativeWind drops a className there.
-const SIZES: Record<Size, { box: string; gap: number; icon: number }> = {
-  sm: { box: "min-h-7 px-3", gap: 6, icon: 15 },
-  md: { box: "min-h-9 px-4", gap: 6, icon: 16 },
-  lg: { box: "min-h-10 px-5", gap: 8, icon: 18 },
+// `slop` is the tap area above and below, to 44px; `hit` is its web half.
+const SIZES: Record<
+  Size,
+  { box: string; side: string; gap: number; icon: number; slop: number; hit: string }
+> = {
+  sm: { box: "min-h-7", side: "px-3", gap: 6, icon: 15, slop: 8, hit: HIT },
+  md: { box: "min-h-9", side: "px-4", gap: 6, icon: 16, slop: 4, hit: HIT_MD },
+  lg: { box: "min-h-10", side: "px-5", gap: 8, icon: 18, slop: 2, hit: "" },
 };
 
 const VARIANTS = {
@@ -53,6 +57,8 @@ const DISABLED = {
   tone: "muted",
   iconTone: "ink-muted",
 } as const;
+/** A ghost button has no shape to keep, so off it is its muted label alone. */
+const DISABLED_GHOST = { ...DISABLED, box: "" } as const;
 
 // A two-step dip needs two style commits as a transition, so the crossfade is one keyframe
 // animation instead: down over `press`, back up over `fast`.
@@ -66,12 +72,16 @@ const DIP = css.keyframes<KeyframeStyle>({
   to: { opacity: 1 },
 });
 
+/** A label's words without its numbers: "Resend in 29s" and "Resend in 28s" are one label. */
+const words = (title: string) => title.replace(/\d+/g, "");
+
 export function Button({
   title,
   variant = "primary",
   size = "md",
   icon,
   iconPosition = "start",
+  tool = false,
   loading,
   progress,
   disabled,
@@ -84,6 +94,11 @@ export function Button({
   icon?: LucideIcon;
   /** `end` for a glyph that points onward (an arrow). */
   iconPosition?: "start" | "end";
+  /**
+   * One of a row of ghost tools in a card: 10px sides. A row pulled out by as much (`-ml-2.5`)
+   * has its first glyph under the words above it, and its wash still clear of the card's edge.
+   */
+  tool?: boolean;
   loading?: boolean;
   /** 0–1: the button becomes its own progress indicator, busy but not dimmed. */
   progress?: number;
@@ -92,7 +107,8 @@ export function Button({
   const s = SIZES[size];
   const busy = progress !== undefined;
   // Disabled is the paper fill and a muted label, never a fade, and has no hover or press.
-  const v = disabled && !loading && !busy ? DISABLED : VARIANTS[variant];
+  const off = disabled && !loading && !busy;
+  const v = off ? (variant === "ghost" ? DISABLED_GHOST : DISABLED) : VARIANTS[variant];
   const reduced = useReducedMotion();
   const shown = useRef(title);
   // Counts the dips rather than flagging one: it keys the animated view, and remounting is
@@ -101,10 +117,10 @@ export function Button({
   // A label that changes under the finger (Join -> Leave) dips instead of snapping; never on
   // mount, and never when the reduce-motion setting itself flips.
   useEffect(() => {
-    if (shown.current === title) return;
+    const same = words(shown.current) === words(title);
     shown.current = title;
     // A counting label is a stream, not a change of state, so it never dips.
-    if (reduced || progress !== undefined) return;
+    if (same || reduced || progress !== undefined) return;
     setDip((n) => n + 1);
   }, [title, reduced, progress]);
   const fade: CSSStyle<ViewStyle> =
@@ -137,37 +153,43 @@ export function Button({
       accessibilityState={{ busy: loading || busy }}
       className={cn(
         "flex-row items-center justify-center rounded-full",
-        v !== DISABLED && PRESS,
+        !off && PRESS,
         s.box,
+        tool ? "px-2.5" : s.side,
+        s.hit,
         v.box,
         busy && "overflow-hidden",
         className,
       )}
       disabled={disabled || loading || busy}
+      hitSlop={{ top: s.slop, bottom: s.slop }}
       {...props}
     >
       {fill ? <Animated.View aria-hidden style={fill} /> : null}
+      {/* The label keeps its room while the spinner stands over it, so a busy button never
+          changes size. */}
+      <Animated.View
+        key={dip}
+        style={[
+          {
+            flexDirection: iconPosition === "end" ? "row-reverse" : "row",
+            alignItems: "center",
+            flexShrink: 1,
+            gap: s.gap,
+          },
+          loading ? { opacity: 0 } : { opacity: 1, ...fade },
+        ]}
+      >
+        {icon ? <Icon icon={icon} size={s.icon} tone={v.iconTone} strokeWidth={2} /> : null}
+        <Text variant="label" tone={v.tone} className="font-body-bold">
+          {title}
+        </Text>
+      </Animated.View>
       {loading ? (
-        <Spinner size="small" tone={v.iconTone} />
-      ) : (
-        <Animated.View
-          key={dip}
-          style={[
-            {
-              flexDirection: iconPosition === "end" ? "row-reverse" : "row",
-              alignItems: "center",
-              flexShrink: 1,
-              gap: s.gap,
-            },
-            fade,
-          ]}
-        >
-          {icon ? <Icon icon={icon} size={s.icon} tone={v.iconTone} strokeWidth={2} /> : null}
-          <Text variant="label" tone={v.tone} className="font-body-bold">
-            {title}
-          </Text>
-        </Animated.View>
-      )}
+        <View style={StyleSheet.absoluteFill} className="items-center justify-center">
+          <Spinner size="small" tone={v.iconTone} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }

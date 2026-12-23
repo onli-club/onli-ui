@@ -7,7 +7,7 @@ export { BrandArt } from "./native/brand-art";
 export { Button } from "./native/button";
 export { Card } from "./native/card";
 export { Chip } from "./native/chip";
-export { ClimbChart } from "./native/climb-chart";
+export { CLIMB_HEIGHT, ClimbChart } from "./native/climb-chart";
 export { cn } from "./native/cn";
 export { Divider } from "./native/divider";
 export { SPRING, SPRING_OVER, type Spring, springKept } from "./native/easing";
@@ -26,6 +26,7 @@ export {
   FIELD,
   FIELD_FOCUSED,
   GHOST,
+  HIT,
   INK_FILL,
   isHovered,
   LIFT,

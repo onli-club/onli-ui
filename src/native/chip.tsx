@@ -2,7 +2,7 @@ import { Check } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { cn } from "./cn";
 import { Icon } from "./icon";
-import { GHOST_HOVER, GHOST_REST } from "./recipes";
+import { GHOST_HOVER, GHOST_REST, HIT } from "./recipes";
 import { Text } from "./text";
 
 const LOOKS = {
@@ -59,7 +59,7 @@ export function Chip({
       accessibilityState={{ selected }}
       hitSlop={8}
       onPress={onPress}
-      className={classes}
+      className={cn(classes, HIT)}
     >
       {text}
     </Pressable>

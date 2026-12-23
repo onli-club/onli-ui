@@ -6,8 +6,8 @@ import { type RankStep, semantic, spectrum } from "../tokens/colors";
 import { RankEmblem } from "./rank-emblem";
 import { Text } from "./text";
 
-/** The chart's height; its width is the parent's to give. */
-const HEIGHT = 190;
+/** The chart's height, to hold its place while it loads; its width is the parent's to give. */
+export const CLIMB_HEIGHT = 190;
 /** A rung not yet reached keeps its emblem, quieter, so the ladder shows what each one looks like. */
 const UNREACHED = 0.5;
 /** "You are here": a 5px dot with a 2px white edge. */
@@ -43,7 +43,7 @@ export function ClimbChart({
   accessibilityLabel: string;
 }) {
   const id = `climb${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const g = climbGeometry(step, fraction, width, HEIGHT);
+  const g = climbGeometry(step, fraction, width, CLIMB_HEIGHT);
   const fill = `url(#${id})`;
   const reached = spectrumAt(g.share);
   return (
@@ -51,10 +51,10 @@ export function ClimbChart({
       accessible
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
-      style={{ width, height: HEIGHT }}
+      style={{ width, height: CLIMB_HEIGHT }}
     >
       <View aria-hidden style={{ position: "absolute", top: 0, left: 0 }}>
-        <Svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`}>
+        <Svg width={width} height={CLIMB_HEIGHT} viewBox={`0 0 ${width} ${CLIMB_HEIGHT}`}>
           <Defs>
             <LinearGradient
               id={id}

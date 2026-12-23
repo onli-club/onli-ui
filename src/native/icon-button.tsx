@@ -3,7 +3,7 @@ import { Pressable, type PressableProps } from "react-native";
 import type { SemanticColor } from "../tokens/colors";
 import { cn } from "./cn";
 import { Icon } from "./icon";
-import { BRAND_FILL, isHovered, PAPER, WASH } from "./recipes";
+import { BRAND_FILL, HIT_ROUND, isHovered, PAPER, WASH } from "./recipes";
 
 /**
  * Where the button sits decides its hover (docs/COMPONENTS.md → Hover and press). `default` is
@@ -52,6 +52,7 @@ export function IconButton({
       className={cn(
         "items-center justify-center rounded-full",
         BOXES[box],
+        HIT_ROUND,
         // Disabled is never a fade and has no hover or press: a filled button turns paper, and
         // a glyph alone turns faint.
         disabled

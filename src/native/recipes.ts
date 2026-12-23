@@ -1,4 +1,4 @@
-import type { PressableStateCallbackType } from "react-native";
+import { Platform, type PressableStateCallbackType } from "react-native";
 
 // Class recipes shared by the pressable components. Every class stays whole in the text:
 // consumers' Tailwind scans this file as text, so a class assembled from fragments would never
@@ -9,6 +9,17 @@ import type { PressableStateCallbackType } from "react-native";
 
 /** A control's press feedback: the 97% dip, over `duration-press`, with its colour change. */
 export const PRESS = "transition duration-press ease-out active:scale-[0.97]";
+
+/**
+ * Room for a finger round a small control. react-native-web drops `hitSlop`, so on the web an
+ * invisible `::after` reaches past the control instead; native keeps `hitSlop`. `HIT` takes a 28
+ * to 32px control to 44, `HIT_MD` a 36px one, `HIT_ROUND` a 32px icon on every side. Not for a
+ * control that clips (`overflow-hidden`).
+ */
+const web = Platform.OS === "web";
+export const HIT = web ? "after:absolute after:inset-x-0 after:-inset-y-2" : "";
+export const HIT_MD = web ? "after:absolute after:inset-x-0 after:-inset-y-1" : "";
+export const HIT_ROUND = web ? "after:absolute after:-inset-1.5" : "";
 
 /** The blue pill: a deeper blue and a blue shadow under the pointer, deeper still pressed. */
 export const BRAND_FILL =
