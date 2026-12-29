@@ -115,6 +115,10 @@ The files live in each private consumer (`onli-app/public/fonts/`, `onli-admin/p
 
 ## Shape, elevation, layout
 
+- Spacing (`spaces`): 8, 12, 16, 20 and 24 first; 2, 4, 6, 10 and 14 inside a component; 32, 40 and
+  48 between parts of a page. Icons (`iconSizes`): 14, 16, 18, 20, 22, 24, 28. Both are what the kit
+  and onli-app draw with. Neither is in the Tailwind preset, whose own scale has other steps too:
+  which goes where is `RULES.md`, and `@onli/ui/rules` finds what is off them.
 - Radii (`radii` in `src/tokens/shape.ts`): `none` 0, `sm` 8, `md` 12, `lg` 16, `xl` 24, `full`.
   `full` for controls, chips, tags, pills and avatars; `xl` for cards and dialogs; `lg` for the
   tiles, media and panels inside a card and for menus and popovers; `md` for a text field. The

@@ -7,5 +7,5 @@ export {
   spectrum,
 } from "./colors";
 export { motion } from "./motion";
-export { layout, radii, shadows } from "./shape";
+export { type IconSize, iconSizes, layout, radii, shadows, spaces } from "./shape";
 export { fontFamilies, fontSizes } from "./typography";

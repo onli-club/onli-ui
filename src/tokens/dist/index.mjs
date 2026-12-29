@@ -229,3 +229,29 @@ export const fontSizes = {
     54
   ]
 };
+export const spaces = [
+  0,
+  1,
+  2,
+  4,
+  6,
+  8,
+  10,
+  12,
+  14,
+  16,
+  20,
+  24,
+  32,
+  40,
+  48
+];
+export const iconSizes = [
+  14,
+  16,
+  18,
+  20,
+  22,
+  24,
+  28
+];

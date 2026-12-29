@@ -9,4 +9,7 @@ export declare const fontFamilies: { readonly "display": "NibPro_400Regular"; re
 export declare const fontWeights: { readonly "display": 400; readonly "display-bold": 600; readonly "body": 400; readonly "body-md": 440; readonly "body-bold": 480; readonly "tag": 700 };
 export declare const webFontFamilies: { readonly "display": "Nib Pro"; readonly "display-bold": "Nib Pro"; readonly "body": "Garet"; readonly "body-md": "Garet"; readonly "body-bold": "Garet"; readonly "tag": "Bleur Neue" };
 export declare const fontSizes: { readonly "2xs": readonly [11, 14]; readonly "xs": readonly [12, 16]; readonly "sm": readonly [13, 18]; readonly "base": readonly [14, 20]; readonly "lg": readonly [16, 22]; readonly "xl": readonly [18, 24]; readonly "2xl": readonly [22, 28]; readonly "3xl": readonly [28, 34]; readonly "4xl": readonly [36, 40]; readonly "5xl": readonly [48, 54] };
+export declare const spaces: readonly [0, 1, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48];
+export declare const iconSizes: readonly [14, 16, 18, 20, 22, 24, 28];
 export type SemanticColor = keyof typeof semantic;
+export type IconSize = (typeof iconSizes)[number];

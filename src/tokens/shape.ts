@@ -12,6 +12,16 @@ export const radii = {
 } as const;
 
 /**
+ * The distances anything stands from anything else, inside it or beside it (docs/RULES.md →
+ * Spacing). Not Tailwind's own scale cut down: `@onli/ui/rules` holds an app to them.
+ */
+export const spaces = [0, 1, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48] as const;
+
+/** An icon's sizes, from beside 13px words to an empty place's (docs/RULES.md, 10). */
+export const iconSizes = [14, 16, 18, 20, 22, 24, 28] as const;
+export type IconSize = (typeof iconSizes)[number];
+
+/**
  * `card` lifts the segmented indicator; `pop` floats a menu, a popover or a dialog; `float` lifts
  * the dock off the page. `hover` lifts a white tile that is one link off the paper under the
  * pointer; `pill-ink` and `pill-brand` sit under a black or a blue pill under the pointer (not

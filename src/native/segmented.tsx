@@ -61,6 +61,7 @@ export function Segmented<T extends string>({
   onChange,
   variant = "default",
   small = false,
+  from: began,
   className,
 }: {
   /**
@@ -73,22 +74,38 @@ export function Segmented<T extends string>({
   variant?: keyof typeof LOOKS;
   /** A pill's options at 13px with 12px sides, for a toggle in a narrow card. */
   small?: boolean;
+  /**
+   * Where the thumb stands as the switch is first drawn; it springs to `value` from there. For a
+   * switch whose options are pages, drawn anew on each: the one the member came from.
+   */
+  from?: T;
   className?: string;
 }) {
   const look = LOOKS[variant];
   const reduced = useReducedMotion();
+  const [start, setStart] = useState(() =>
+    began !== value && options.some((o) => o.value === began) ? began : undefined,
+  );
+  const at = start ?? value;
   const [rects, setRects] = useState<Record<string, Rect>>({});
   // Undefined until the option reports its box; until then that option draws its own thumb.
-  const rect = rects[value];
+  const rect = rects[at];
+  const ready = start !== undefined && !!rects[start] && !!rects[value];
+  useEffect(() => {
+    if (!ready) return;
+    // once the thumb has been painted where it starts
+    const frame = requestAnimationFrame(() => setStart(undefined));
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
   /**
    * The option the thumb is on and the one it left, once it is measured. Only a change of value
    * moves it, never the first placement or a resize, and it moves until the spring has settled.
    */
   const [track, setTrack] = useState<{ value: T; from: T | null } | null>(null);
   const [moving, setMoving] = useState(false);
-  if (rect && track?.value !== value) {
+  if (rect && track?.value !== at) {
     const glide = track !== null && !reduced;
-    setTrack({ value, from: glide ? track.value : null });
+    setTrack({ value: at, from: glide ? track.value : null });
     setMoving(glide);
   }
   useEffect(() => {
@@ -135,13 +152,13 @@ export function Segmented<T extends string>({
           />
         ) : null}
         {options.map((o) => {
-          const active = o.value === value;
+          const active = o.value === at;
           return (
             <Pressable
               key={o.value}
               accessibilityRole="tab"
               accessibilityLabel={o.count ? `${o.label}, ${o.count}` : undefined}
-              accessibilityState={{ selected: active }}
+              accessibilityState={{ selected: o.value === value }}
               hitSlop={6}
               onLayout={measure(o.value)}
               onPress={() => onChange(o.value)}

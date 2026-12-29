@@ -40,6 +40,10 @@ Token-first design system shared by `onli-app` (NativeWind 4 / Tailwind 3.4), th
   sampled at a point (`spectrumAt`, also exported from `@onli/ui`), covered by `bun run test`.
 
 ## Rules specific to this repo
+- **`docs/RULES.md` is what every screen is held to**: corners, spacing, alignment, type, colour. Read
+  it before drawing anything, and add a rule there when Himanshu gives one. `src/rules.ts`
+  (`@onli/ui/rules`) finds class names that break it, for a test in each app;
+  `scripts/audit-page.js`, pasted in a browser's console, finds what only a drawn page shows.
 - Fonts are weight-specific families: never use `font-semibold`/`font-bold` weight utilities
   on text — use `font-body-md`/`font-body-bold` (Android can't synthesize bold for custom fonts).
 - Light theme only for now, but keep everything semantic so dark mode is a token-map change.

@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { primitives, semantic } from "../src/tokens/colors";
 import { cssEasing, motion } from "../src/tokens/motion";
-import { layout, radii, shadows } from "../src/tokens/shape";
+import { iconSizes, layout, radii, shadows, spaces } from "../src/tokens/shape";
 import { fontFamilies, fontSizes, fontWeights, webFontFamilies } from "../src/tokens/typography";
 
 const root = join(import.meta.dir, "..");
@@ -168,6 +168,8 @@ const tokenExports = {
   fontWeights,
   webFontFamilies,
   fontSizes,
+  spaces,
+  iconSizes,
 };
 const tokensDir = join(root, "src/tokens/dist");
 mkdirSync(tokensDir, { recursive: true });
@@ -181,7 +183,9 @@ writeFileSync(
   join(tokensDir, "index.d.mts"),
   `// ${banner}\n${Object.entries(tokenExports)
     .map(([name, value]) => `export declare const ${name}: ${literal(value)};`)
-    .join("\n")}\nexport type SemanticColor = keyof typeof semantic;\n`,
+    .join(
+      "\n",
+    )}\nexport type SemanticColor = keyof typeof semantic;\nexport type IconSize = (typeof iconSizes)[number];\n`,
 );
 
 console.log(

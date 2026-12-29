@@ -14,6 +14,7 @@ This repository is public and never contains a font file. The kit only names the
 families (Nib Pro, Garet, Bleur Neue) and their weights; each consumer ships the files itself.
 The logo is `@onli/ui/logo`, and the brand's grid pattern `@onli/ui/brand-art`.
 
+- **Design rules, first**: [docs/RULES.md](docs/RULES.md)
 - Brand rollout: [docs/BRANDING.md](docs/BRANDING.md)
 - Tokens and visual language: [docs/TOKENS.md](docs/TOKENS.md)
 - Components: [docs/COMPONENTS.md](docs/COMPONENTS.md) (the panel kit under "Panel kit")

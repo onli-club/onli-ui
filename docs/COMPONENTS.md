@@ -228,7 +228,10 @@ and labels in Garet 480 at `base`, `ink-secondary` idle and white on the thumb. 
 `icon` (a lucide glyph, 16px) leads its label: Top's flame and New's clock from `lg`. Every
 switch in the app is `pill`: an option you pick is selected in black (BRANDING.md §16; the Club
 Blue `brand` look of §14 is gone). `small` sets a `pill` toggle's labels at 13px with 12px sides
-(the same 36px height), for a toggle in a narrow card.
+(the same 36px height), for a toggle in a narrow card. `from` is where the thumb stands as the
+switch is first drawn, springing to `value` from there: for a switch whose options are pages, each
+with its own switch, it is the option the member came from (2026-12-28, onli-creators
+`src/lib/tab-move.ts`). What is `selected` is `value` from the first frame.
 Exposed as a `tablist` of `tab`s with the active one `selected`. An option's `count` is a quiet
 round tag after its label (Notes 3), never a blue one, since blue and red counts mean unread:
 `surface-sunken` with `ink-secondary` text on an idle option (8:1), white text on a 20% white
